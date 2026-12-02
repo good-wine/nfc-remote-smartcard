@@ -16,8 +16,8 @@ Il **perché** delle scelte architetturali sta in [`docs/`](docs/).
 
 ## Prerequisiti
 
-- Rust **stable ≥ 1.85** (edition 2024). La toolchain è pinnata in `rust-toolchain.toml`.
-- Node **≥ 20** (la CI usa 22), `npm` in ogni sottoprogetto frontend.
+- Rust **≥ 1.92** (MSRV; edition 2024). La toolchain è pinnata a **1.100.1** in `rust-toolchain.toml`.
+- Node **26 LTS** (la CI usa 26), `npm` in ogni sottoprogetto frontend.
 - Tauri CLI v2 (solo se lavori su `desktop/`/`mobile/`).
 - Android Studio (SDK 34) e/o Xcode 15+ solo per `mobile/`.
 
@@ -34,7 +34,7 @@ pinnato alla versione di `Cargo.lock`:
 
 ```bash
 rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.129 --locked
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
 ```
 
 In alternativa c'è il container dev: `.devcontainer/`.
@@ -62,8 +62,8 @@ Rust — obbligatori su ogni PR che tocca codice Rust:
 
 ```bash
 cargo fmt --all --check
-cargo test -p nfc-core -p nfc-desktop -p nfc-core-wasm --all-features
-cargo clippy --workspace --all-features -- -D warnings
+cargo test -p nfc-core -p nfc-desktop -p nfc-core-wasm --all-features --locked
+cargo clippy --workspace --all-features --locked -- -D warnings
 ```
 
 I tre crate si testano **separatamente** di proposito: `--workspace` include

@@ -27,6 +27,7 @@ use rcgen::{
     KeyPair, KeyUsagePurpose,
 };
 use rustls::crypto::aws_lc_rs as provider;
+use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer, pem::PemObject};
 use tracing::info;
 
 use crate::ws_server::WsContext;
@@ -259,24 +260,20 @@ pub fn ensure_pki_ready() -> anyhow::Result<()> {
 /// `rustls::Error` se i PEM non sono leggibili o la coppia cert/chiave non
 /// combacia.
 fn rustls_server_config(cert_pem: &[u8], key_pem: &[u8]) -> Result<rustls::ServerConfig, String> {
-    let mut cert_rd = cert_pem;
-    let certs = rustls_pemfile::certs(&mut cert_rd)
+    let certs = CertificateDer::pem_slice_iter(cert_pem)
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| format!("certificato PEM: {e}"))?;
     if certs.is_empty() {
         return Err("il PEM del certificato non contiene chain".into());
     }
-    let mut key_rd = key_pem;
-    let key = rustls_pemfile::pkcs8_private_keys(&mut key_rd)
-        .next()
-        .ok_or_else(|| "il PEM della chiave non contiene una PKCS#8".to_string())
-        .and_then(|k| k.map_err(|e| format!("chiave PEM: {e}")))?;
+    let key =
+        PrivatePkcs8KeyDer::from_pem_slice(key_pem).map_err(|e| format!("chiave PEM: {e}"))?;
 
     rustls::ServerConfig::builder_with_provider(Arc::new(provider::default_provider()))
         .with_protocol_versions(&[&rustls::version::TLS13])
         .map_err(|e| format!("protocolli TLS: {e}"))?
         .with_no_client_auth()
-        .with_single_cert(certs, rustls::pki_types::PrivateKeyDer::Pkcs8(key))
+        .with_single_cert(certs, PrivateKeyDer::Pkcs8(key))
         .map_err(|e| format!("cert/chiave: {e}"))
 }
 

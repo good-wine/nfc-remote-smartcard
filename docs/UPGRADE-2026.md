@@ -96,7 +96,7 @@
 ## Supply-chain e CI
 - `rust-toolchain.toml`, `deny.toml` (cargo-deny), `audit-check`, `clippy -D warnings`,
   `fmt --check`, cache sccache, `tauri-action` con firma su tag.
-- Frontend: Vite 6, TS 5.9, `@tauri-apps/* ^2.5`, Node 22.
+- Frontend: Vite 8.4, TS 7.0, `@tauri-apps/* 2.13+`, Node 26 LTS.
 
 ## Migrazione
 1. `cargo update -p nfc-core` (prost richiede `protoc` >= 5).
@@ -114,3 +114,28 @@
    apertura della console parte il **consenso**: rispondi dal desktop; il
    token viene memorizzato in `localStorage` e riconsentito solo alla revoca.
 4. Sostituisci `TAURI_SIGNING_PRIVATE_KEY` + `updater.pubkey` (`TODO-BASE64...`).
+
+## Aggiornamento dicembre 2026 — baseline corrente
+- **Toolchain**: Rust 1.100.1 (MSRV workspace 1.92), Node 26 LTS, Vite 8.4,
+  TypeScript 7.0, Playwright 1.65, Tauri 2.13.
+- **Crypto**: `x25519-dalek` 3.0 (`curve25519-dalek` 5.1.0) chiude
+  RUSTSEC-2026-0620 (bug aritmetico del backend AVX-512); rimosso
+  `aead-chacha`, feature senza codice né chiamanti.
+- **TLS/PEM**: `axum-server` 0.9 con `tls-rustls-no-provider` (il provider
+  aws-lc-rs resta scelto in `local_tls.rs`, niente `rustls/tls12`); il parsing
+  PEM passa a `rustls-pki-types` (`PemObject`) e `rustls-pemfile` archiviato
+  sparisce dal grafo. Workspace su `resolver = "3"`.
+- **CI**: comandi Cargo con `--locked`, Node 26 in tutti i workflow,
+  `cargo-deny`/`cargo-audit` aggiornati alle release correnti; action alle
+  major 2026 (checkout v7, setup-node v7, upload-artifact v7, cache v6,
+  dependency-review v5, semantic-pr v6, gh-release v3, CodeQL v4).
+- **Audit**: `deny.toml` non ha più ignore; gli unmaintained transitivi ancora
+  accettati sono elencati con motivazione in `.cargo/audit.toml`. Le
+  vulnerabilità restano bloccanti in entrambi gli strumenti.
+- **Licenza**: testi duali espliciti in `LICENSE-APACHE` e `LICENSE-MIT`.
+- **Dev environment**: devcontainer Debian bookworm + Node 26; flake su
+  nixpkgs 26.05 con Node.js LTS.
+- **Motivo**: chiusura del debito di versione 2025/2026 e allineamento alla
+  baseline supportata a dicembre 2026 (Node 22 è in maintenance, Node 20 EOL,
+  Vite 6 riceve solo security backport, TypeScript 5.9 è superato dal
+  compilatore Go-native 7.x).

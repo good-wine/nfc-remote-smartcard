@@ -17,7 +17,7 @@ export function parse_pairing_qr(text: string, now_unix_secs: bigint): string;
 /**
  * Sonda crittografica: se anche solo il DH X25519 non gira su wasm, lo scopro qui.
  */
-export function sondina(peer: Uint8Array): Uint8Array;
+export function sondina(peer: Uint8Array | number[]): Uint8Array;
 
 /**
  * Validazione/normalizzazione APDU per la console.
@@ -35,10 +35,14 @@ export interface InitOutput {
     readonly sondina: (a: number, b: number, c: number) => void;
     readonly validate_apdu: (a: number, b: number, c: number) => void;
     readonly __wbindgen_export: (a: number) => void;
+    readonly __wbindgen_export2: () => number;
+    readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
-    readonly __wbindgen_export2: (a: number, b: number) => number;
-    readonly __wbindgen_export3: (a: number, b: number, c: number, d: number) => number;
-    readonly __wbindgen_export4: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export3: (a: number, b: number) => number;
+    readonly __wbindgen_export4: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export5: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export6: (a: number) => void;
+    readonly __wbindgen_start: () => void;
 }
 
 export type SyncInitInput = BufferSource | WebAssembly.Module;

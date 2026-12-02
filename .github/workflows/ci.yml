@@ -21,19 +21,19 @@ jobs:
     # sono.
     permissions: { contents: read, checks: write }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with: { components: "clippy,rustfmt" }
       - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler libpcsclite-dev
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --check
-      - run: cargo test -p nfc-core --all-features
-      - run: cargo test -p nfc-desktop --all-features
+      - run: cargo test -p nfc-core --all-features --locked
+      - run: cargo test -p nfc-desktop --all-features --locked
       # I test host del crate WASM (parse_pairing_qr/validate_apdu) vivono qui:
       # senza questa riga girano solo nel job web dopo la build del glue, ma è il
       # crate di validazione del QR che la webapp usa — va testato anche nativo.
-      - run: cargo test -p nfc-core-wasm
-      - run: cargo clippy --workspace --all-features -- -D warnings
+      - run: cargo test -p nfc-core-wasm --locked
+      - run: cargo clippy --workspace --all-features --locked -- -D warnings
       # Guard di sicurezza 2026: postura TLS13+PQ runtime, invarianti auth del
       # canale locale, .wasm MIME, validazione QR in WASM. In CI il clippy l'ha
       # già fatto sopra: lo si salta qui per non raddoppiare i tempi.
@@ -48,33 +48,33 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: anchore/sbom-action@v0
         with: { path: ./, format: spdx-json, output-file: sbom.spdx.json }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: sbom, path: sbom.spdx.json }
   extension:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - run: cd browser-extension && npm ci && npm run lint && npm run build
       - run: cd browser-extension && npx playwright install chromium --with-deps
       - run: cd browser-extension && npm run test:e2e
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Target wasm32 + wasm-bindgen-cli pinnato
         run: |
           rustup target add wasm32-unknown-unknown
-          cargo install wasm-bindgen-cli --version 0.2.129 --locked
+          cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       # Il type-check della webapp sta in CI perché il `build` lo esegue:
       # senza, un errore di tipo nel frontend arriva al device senza segnalazioni.
       # Il `build` web compila prima il core WASM (build:wasm) e poi Vite.
@@ -98,12 +98,12 @@ jobs:
   engine-e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Target wasm32 + wasm-bindgen-cli pinnato
         run: |
           rustup target add wasm32-unknown-unknown
-          cargo install wasm-bindgen-cli --version 0.2.129 --locked
+          cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - name: Dipendenze di sistema (build engine + runtime headless)
         run: |
           sudo apt-get update
@@ -111,10 +111,10 @@ jobs:
             libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev \
             patchelf xvfb
       - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
       - run: cd web && npm ci && npm run build
-      - run: cargo build -p nfc-desktop
+      - run: cargo build -p nfc-desktop --locked
       - name: Playwright Chromium per l'e2e
         run: cd web && npx playwright install chromium --with-deps
       - name: Webapp contro l'engine reale
@@ -130,7 +130,7 @@ jobs:
       matrix: { platform: [ubuntu-22.04, windows-latest, macos-14] }
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: tauri-apps/tauri-action@v0
         # Le due mappe sono state espanse dallo stile inline `{ ... }`: un `${{ }}`
         # dentro un flow mapping non è YAML valido per un parser strict

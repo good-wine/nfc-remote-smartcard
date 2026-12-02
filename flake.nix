@@ -1,10 +1,10 @@
-# Ambiente di sviluppo riproducibile 2026: Rust stable + protoc + Node 22 +
+# Ambiente di sviluppo riproducibile 2026: Rust stable + protoc + Node.js LTS +
 # dipendenze Tauri desktop (webkitgtk, libpcsclite per feature `physical`).
 {
   description = "NFC Remote Smartcard dev shell";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     flake-utils.url = "github:numtide/flake-utils";
     rust-overlay.url = "github:oxalica/rust-overlay";
   };
@@ -23,7 +23,7 @@
             rust
             pkgs.protobuf
             pkgs.pkg-config
-            pkgs.nodejs_22
+            pkgs.nodejs
             pkgs.gtk3
             pkgs.webkitgtk_4_1
             pkgs.libusb1

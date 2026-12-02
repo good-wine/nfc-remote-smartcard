@@ -21,12 +21,15 @@
 ## Sviluppo rapido
 ```bash
 ./scripts/build-all.sh
-cargo test -p nfc-core -p nfc-desktop -p nfc-core-wasm --all-features
+cargo test -p nfc-core -p nfc-desktop -p nfc-core-wasm --all-features --locked
 bash scripts/guard-security-2026.sh     # postura TLS13/PQ + invarianti auth/WASM
 cd web && npm install && npm run build  # build:wasm + Vite -> dist
 cd browser-extension && npm install && npm run build
 ```
 
 ## Requisiti
-- Rust stable >= 1.85 (edition 2024), Node >= 20, Tauri CLI v2, Android Studio (SDK 34), Xcode 15+.
+- Rust ≥ 1.92 (MSRV; toolchain pinned 1.100.1, edition 2024), Node 26 LTS, Tauri CLI v2, Android Studio (SDK 34), Xcode 15+.
 - Linux: `libpcsclite-dev`, `libgtk-3-dev`, `webkit2gtk-4.1`.
+
+## Licenza
+Dual-licensed under **Apache-2.0 OR MIT**. Vedi [`LICENSE-APACHE`](LICENSE-APACHE) e [`LICENSE-MIT`](LICENSE-MIT).

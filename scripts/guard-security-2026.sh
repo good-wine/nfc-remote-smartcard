@@ -56,7 +56,7 @@ echo "== Guard sicurezza 2026 =="
 echo "-- [1] lints --"
 if [ "$SKIP_CLIPPY" = "0" ]; then
   (cd "$ROOT" && cargo fmt --all --check) || fail "fmt --check"
-  (cd "$ROOT" && cargo clippy -p nfc-desktop -p nfc-core -p nfc-mobile --all-targets \
+  (cd "$ROOT" && cargo clippy -p nfc-desktop -p nfc-core -p nfc-mobile --all-targets --locked \
     -- -D warnings) || fail "clippy -D warnings"
   echo "  ✓ fmt + clippy"
 else
@@ -123,15 +123,15 @@ check_grep "i18n mirror: consent.pending" '"consent.pending"' \
   "$ROOT/browser-extension/src/shared/i18n.ts"
 
 echo "-- [7] test mirati --"
-(cd "$ROOT" && cargo test -p nfc-desktop --lib local_auth::tests) \
+(cd "$ROOT" && cargo test -p nfc-desktop --locked --lib local_auth::tests) \
   || fail "unit test local_auth"
-(cd "$ROOT" && cargo test -p nfc-desktop --test extension_auth) \
+(cd "$ROOT" && cargo test -p nfc-desktop --locked --test extension_auth) \
   || fail "WS /v1/extension (consenso/4406) su socket reale"
-(cd "$ROOT" && cargo test -p nfc-desktop --test api) \
+(cd "$ROOT" && cargo test -p nfc-desktop --locked --test api) \
   || fail "REST api (401 senza token)"
-(cd "$ROOT" && cargo test -p nfc-desktop --lib local_tls) \
+(cd "$ROOT" && cargo test -p nfc-desktop --locked --lib local_tls) \
   || fail "server TLS13/PQ"
-(cd "$ROOT" && cargo test -p nfc-mobile --lib tls_pin) \
+(cd "$ROOT" && cargo test -p nfc-mobile --locked --lib tls_pin) \
   || fail "client TLS13/PQ"
 (cd "$ROOT" && node scripts/check-pairing-codes.mjs) \
   || fail "contratto codici pairing Rust<->TS"
@@ -151,9 +151,9 @@ check_grep "webapp: il QR passa sempre dal core WASM" 'parsePairingQr' \
   "$ROOT/web/src/main.ts"
 check_grep "client TS: hello con token come primo frame" 'type: "hello", token' \
   "$ROOT/shared-ui-ts/src/client.ts"
-(cd "$ROOT" && cargo test -p nfc-desktop --lib ws_server::tests) \
+(cd "$ROOT" && cargo test -p nfc-desktop --locked --lib ws_server::tests) \
   || fail "unit test MIME wasm"
-(cd "$ROOT" && cargo test -p nfc-core-wasm) \
+(cd "$ROOT" && cargo test -p nfc-core-wasm --locked) \
   || fail "parser/validazione WASM su host (parse_pairing_qr/validate_apdu)"
 
 echo "-- [9] vpcd: adapter v1 e compagno server nel repo --"
@@ -171,9 +171,9 @@ check_grep "installer Windows installa vpcd-stub.exe" 'vpcd-stub.exe' \
   "$ROOT/scripts/install-vpcd-windows.ps1"
 check_grep "installer macOS installa vpcd-stub" 'vpcd-stub' \
   "$ROOT/scripts/install-vpcd-macos.sh"
-(cd "$ROOT" && cargo test -p nfc-desktop --lib vpcd) \
+(cd "$ROOT" && cargo test -p nfc-desktop --locked --lib vpcd) \
   || fail "adapter vpcd: unit (decode/encode framing)"
-(cd "$ROOT" && cargo test -p nfc-desktop --test vpcd_stub_roundtrip) \
+(cd "$ROOT" && cargo test -p nfc-desktop --locked --test vpcd_stub_roundtrip) \
   || fail "adapter vpcd: round-trip reale client<->stub"
 
 echo "-- [10] engine: systemd user service (sopravvive al reaper della shell) --"

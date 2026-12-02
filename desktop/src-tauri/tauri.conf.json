@@ -33,9 +33,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["msi", "dmg", "appimage", "deb"],
+    "targets": ["appimage", "deb"],
     "category": "Utility",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns", "icons/icon.ico"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
     "shortDescription": "Smartphone come lettore smartcard NFC remoto (PC/SC virtuale, E2EE ibrida PQ)",
     "longDescription": "Engine Rust Axum: vpcd TCP 35963, WS/REST 8080, E2EE X25519+ML-KEM-768/AES-GCM, mDNS, tray + headless, updater firmato.",
     "createUpdaterArtifacts": true,
@@ -56,6 +56,6 @@
     "resources": ["resources/vpcd-config.json"]
   },
   "plugins": {
-    "updater": { "endpoints": [], "pubkey": "TODO-BASE64-MINISIGN-PUBKEY" }
+    "updater": { "endpoints": [], "pubkey": "RWT9BA1w7JdN/m8jXQjp/SK+vKozSMBF4RrDf6hQ9Kfa1vht89XicGuR" }
   }
 }

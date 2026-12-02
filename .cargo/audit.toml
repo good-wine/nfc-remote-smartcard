@@ -1,0 +1,17 @@
+# Configurazione cargo-audit condivisa (letta da `.cargo/audit.toml`).
+#
+# Gli ignore qui sotto sono *unmaintained*, non vulnerabilità: seguono la
+# stessa politica di `deny.toml`. Una vulnerabilità vera (es. RUSTSEC-2026-0620
+# su curve25519-dalek) NON va ignorata: si aggiorna il crate o si motiva in una
+# PR dedicata.
+[advisories]
+ignore = [
+  # paste: proc-macro build-time, non finisce nel binario.
+  "RUSTSEC-2024-0436",
+  # chrono: dipendenza transitiva dello stack Tauri, nessun upgrade disponibile.
+  "RUSTSEC-2026-0543",
+  # zbus_names/zvariant/zvariant_derive: stack D-Bus di Tauri, nessun upgrade.
+  "RUSTSEC-2026-0370",
+  "RUSTSEC-2026-0371",
+  "RUSTSEC-2026-0372",
+]

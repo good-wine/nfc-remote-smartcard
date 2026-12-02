@@ -1,5 +1,11 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "outDir": "dist-tmp", "rootDir": "src", "module": "ESNext", "target": "ES2022" },
+  "compilerOptions": {
+    "outDir": "dist-tmp",
+    "rootDir": "src",
+    "module": "ESNext",
+    "target": "ES2022",
+    "types": ["chrome"]
+  },
   "include": ["src"]
 }

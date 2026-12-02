@@ -305,8 +305,8 @@ impl X25519Keypair {
     /// Solo se il CSPRNG del sistema operativo è inutilizzabile (fatale).
     #[must_use]
     pub fn generate() -> Self {
-        // x25519-dalek 2.x richiede RNG esplicito: byte OS via getrandom.
-        // Panic solo se il CSPRNG di sistema è rotto (condizione fatale).
+        // Byte dal CSPRNG di sistema, senza dipendere dall'RNG implicito del
+        // crate: panic solo se il CSPRNG è rotto (condizione fatale).
         let mut bytes = [0u8; 32];
         getrandom::fill(&mut bytes).expect("CSPRNG di sistema non disponibile");
         let secret = StaticSecret::from(bytes);

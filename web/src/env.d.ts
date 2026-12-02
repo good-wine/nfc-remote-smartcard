@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 /**
  * Tipi per le API web che non sono ancora in `lib.dom.d.ts`.
  * `BeforeInstallPromptEvent` esiste in Chromium ma non è standardizzato in

@@ -36,7 +36,7 @@ jobs:
     # è 120 s, ma un hang di build non è coperto da quello).
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # La build di nfc-core (e dei crate che ne dipendono) richiede protobuf
       # per prost-build e lo stack PC/SC (libpcsclite).
@@ -54,7 +54,7 @@ jobs:
 
       # `--no-shuffle` = ordine deterministico dei mutanti tra le run, così tra
       # due schedule si confrontano gli stessi finding. `--all-features` copre
-      # anche i percorsi pq/aead-chacha (i più critici dal punto di vista crypto);
+      # anche il percorso pq (il più critico dal punto di vista crypto);
       # la config in `.cargo/mutants.toml` esclude test/bench/build.rs/fuzz e
       # imposta il timeout.
       - name: Mutation testing di nfc-core
@@ -64,7 +64,7 @@ jobs:
       # (mutanti sopravvissuti): senza uploader quei dati sparirebbero.
       - name: Salva mutants.out/
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mutants-out
           path: mutants.out/

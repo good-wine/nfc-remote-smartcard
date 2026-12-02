@@ -30,7 +30,7 @@ jobs:
     name: cargo-llvm-cov (report)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Nightly è il toolchain su cui `-C instrument-coverage` e i componenti
       # `llvm-tools-preview`/`profdata` sono sempre allineati: su stable il
@@ -59,7 +59,7 @@ jobs:
       # gli SDK nativi — quindi includerlo falserebbe la metrica con codice mai
       # eseguito. `fuzz/` è escluso dal workspace per design.
       #
-      # `+nightly` esplicito: il repo pinna 1.99.0 in rust-toolchain.toml, che
+      # `+nightly` esplicito: il repo pinna 1.100.1 in rust-toolchain.toml, che
       # vince sul default settato dall'action — senza il `+nightly` cargo
       # risolverebbe il toolchain pinnato, dove `llvm-tools-preview` non è il
       # componente installato apposta sopra (stessa scelta di fuzz.yml).
@@ -108,7 +108,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage-report

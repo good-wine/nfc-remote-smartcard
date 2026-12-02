@@ -6,11 +6,12 @@ members = [
   "shared-core-wasm",
 ]
 exclude = ["fuzz"]
-resolver = "2"
+resolver = "3"
 
 [workspace.package]
 version = "0.3.0"
 edition = "2024"
+rust-version = "1.92"
 license = "Apache-2.0 OR MIT"
 authors = ["NFC Remote Team"]
 

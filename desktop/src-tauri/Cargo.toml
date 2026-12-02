@@ -2,7 +2,9 @@
 name = "nfc-desktop"
 version = "0.3.0"
 edition = "2024"
+rust-version.workspace = true
 license.workspace = true
+default-run = "nfc-desktop"
 [lints]
 workspace = true
 
@@ -31,13 +33,15 @@ serde_json = "1.0"
 prost = "0.14"
 tokio = { version = "1.47", features = ["full"] }
 axum = { version = "0.8", features = ["ws"] }
-axum-server = { version = "0.7", features = ["tls-rustls"] }
+# `tls-rustls-no-provider`: il provider aws-lc-rs è già scelto in `local_tls.rs`;
+# così non si riattiva `rustls/tls12` (la postura resta TLS 1.3-only).
+axum-server = { version = "0.9", default-features = false, features = ["tls-rustls-no-provider"] }
 rcgen = { version = "0.13", features = ["x509-parser"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "logging"] }
-rustls-pemfile = "2.1"
+# PEM parsing vive in rustls-pki-types (rustls-pemfile è archiviato dal 2025).
+rustls-pki-types = { version = "1.16", features = ["std"] }
 pcsc = { version = "2.8", optional = true }
 tower-http = { version = "0.6", features = ["cors", "fs"] }
-tokio-tungstenite = { version = "0.27", features = ["rustls-tls-webpki-roots"] }
 futures-util = "0.3"
 nfc-core = { version = "0.3.0", path = "../../shared-core-rust", features = ["lockfile"] }
 thiserror = "2.0"
@@ -56,6 +60,7 @@ local-ip-address = "0.6"
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 tokio = { version = "1.47", features = ["full", "test-util"] }
+tokio-tungstenite = { version = "0.27", features = ["rustls-tls-webpki-roots"] }
 tempfile = "3.10"
 # I test confrontano `/v1/status` con le costanti dichiarate in `nfc-core`:
 # se il JSON copiasse i valori a mano, un cambio di porta passerebbe il test

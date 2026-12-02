@@ -2,6 +2,7 @@
 name = "nfc-mobile"
 version = "0.3.0"
 edition = "2024"
+rust-version.workspace = true
 license.workspace = true
 [lints]
 workspace = true
@@ -12,6 +13,8 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [dependencies]
 tauri = { version = "2", features = [] }
+# Usato solo sotto `#[cfg(mobile)]`: su host il lint `unused_dependencies` di
+# Cargo non vede il riferimento e segnala un falso positivo (non silenziato).
 tauri-plugin-barcode-scanner = "2"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

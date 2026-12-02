@@ -2,6 +2,7 @@
 name = "nfc-core"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 description = "Core Rust condiviso: crypto ibrida X25519+ML-KEM/HKDF/AES-GCM, protocollo APDU, pairing QRv2, mDNS, transport"
 [lints]
@@ -23,7 +24,7 @@ serde_json = "1.0"
 prost = "0.14"
 # Crypto zero-trust 2026: classica + ibrida post-quantum (NIST FIPS 203 ML-KEM-768).
 # ML-KEM è opzionale (feature `pq`) per build leggere senza PQC.
-x25519-dalek = { version = "2.0", features = ["static_secrets"] }
+x25519-dalek = { version = "3.0", features = ["static_secrets"] }
 ml-kem = { version = "0.3", features = ["getrandom"], optional = true }
 hkdf = "0.12"
 sha2 = "0.10"
@@ -32,7 +33,6 @@ sha2 = "0.10"
 # wasm-bindgen. Qui non serve: `SessionKeys` usa chiavi statiche (`Key::from_slice`)
 # e mai `Aes256Gcm::generate_key`. La feature è quindi un costo su ogni target.
 aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc", "std"] }
-chacha20poly1305 = { version = "0.10", optional = true }
 base64 = "0.22"
 hex = "0.4"
 getrandom = "0.3"
@@ -54,7 +54,6 @@ net = ["dep:mdns-sd", "dep:local-ip-address"]
 lockfile = ["dep:fs2"]
 # Abilita handshake ibrido X25519+ML-KEM-768 (consigliato 2026 per harvest-now-decrypt-later).
 pq = ["dep:ml-kem"]
-aead-chacha = ["dep:chacha20poly1305"]
 
 [dev-dependencies]
 tokio = { version = "1.47", features = ["full", "test-util"] }

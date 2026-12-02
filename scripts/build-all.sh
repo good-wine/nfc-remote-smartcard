@@ -6,7 +6,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 echo "== [1/5] nfc-core test =="
 if command -v cargo >/dev/null; then
-  (cd "$ROOT" && cargo test -p nfc-core)
+  (cd "$ROOT" && cargo test -p nfc-core --locked)
 else
   echo "cargo non trovato, salto test (installa rustup)"
 fi
@@ -14,7 +14,7 @@ fi
 echo "== [2/5] desktop (Tauri v2) =="
 (cd "$ROOT/desktop" && npm install && npm run build)
 if command -v cargo >/dev/null; then
-  (cd "$ROOT/desktop/src-tauri" && cargo build --release)
+  (cd "$ROOT/desktop/src-tauri" && cargo build --release --locked)
   if command -v tauri >/dev/null; then
     (cd "$ROOT/desktop/src-tauri" && tauri build)
   else

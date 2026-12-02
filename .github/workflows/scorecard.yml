@@ -37,7 +37,7 @@ jobs:
     name: Scorecard analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # `persist-credentials: false` evita che il token resti nel .git della
           # working copy: l'analisi non deve poter spingere nulla.
@@ -57,6 +57,6 @@ jobs:
       # questo upload il punteggio resterebbe visibile solo su OpenSSF e non
       # come alert/annotazione nel repository.
       - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: results.sarif
