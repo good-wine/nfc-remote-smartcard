@@ -33,7 +33,7 @@ sha2 = "0.10"
 # wasm-bindgen. Qui non serve: `SessionKeys` usa chiavi statiche (`Key::from_slice`)
 # e mai `Aes256Gcm::generate_key`. La feature è quindi un costo su ogni target.
 aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc", "std"] }
-base64 = "0.22"
+base64 = "0.23"
 hex = "0.4"
 getrandom = "0.3"
 # Opzionali: vedi `[features] net` sotto — non compilano su wasm32.
