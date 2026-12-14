@@ -13,7 +13,7 @@
   "devDependencies": {
     "playwright": "^1.65.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   },
   "dependencies": {
     "jsqr": "^1.4.0"
