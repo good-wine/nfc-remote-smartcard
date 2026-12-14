@@ -59,6 +59,8 @@ Frontend (each subproject is its own npm project with its own `package-lock.json
 - Mobile Tauri: onboarding prima apertura, stati vuoto vs sessione attiva, feedback aptico differenziato (`Vibration API`: light/medium/heavy/success/error), annunci screen reader, toast, chip di stato carta, log sessione con timestamp.
 - Extension: popup allineato ai token `--nfc-*`, badge di stato, toast, lista origini autorizzate, stati vuoto per log e origini, annunci screen reader.
 - Tutti i front-end usano `tsc --noEmit` come lint; ogni modifica UI deve passare `tsc --noEmit` nel rispettivo progetto.
+- Ogni frontend ha script npm: `npm run lint` (eslint + tsc), `npm run format` (prettier --write), `npm run format:check` (prettier --check).
+- Test accessibilità: `web/tests/a11y.spec.mjs` (axe-core), eseguire contro l'engine in ascolto: `NFC_BASE=https://localhost:8443 npx playwright test tests/a11y.spec.mjs`.
 
 ## UX — principi applicati
 

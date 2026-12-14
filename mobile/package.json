@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 1421 --strictPort",
-    "build": "tsc -p tsconfig.json && vite build"
+    "build": "tsc -p tsconfig.json && vite build",
+    "lint": "eslint . --ext .ts,.tsx,.css,.html",
+    "format": "prettier --write",
+    "format:check": "prettier --check"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
@@ -13,6 +16,12 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.13.1",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^7.0.2",
     "vite": "8.4.3"
   }

@@ -7,12 +7,20 @@
     "build": "tsc -p tsconfig.json && node scripts/bundle.mjs",
     "dev": "tsc -p tsconfig.json --watch",
     "zip": "npm run build && node scripts/zip.mjs",
-    "lint": "npx tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --ext .ts,.tsx,.css,.html && tsc -p tsconfig.json --noEmit",
+    "format": "prettier --write",
+    "format:check": "prettier --check",
     "test:e2e": "npx playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "@types/chrome": "0.3.10",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^7.0.2"
   }
 }

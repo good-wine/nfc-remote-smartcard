@@ -3,6 +3,9 @@
 # come reviewer sulle PR che toccano i file corrispondenti.
 #
 # Aree a rischio (crittografia, supply-chain, sicurezza) richiedono un maintainer.
+#
+# NOTA: i team @nfc-remote-* vanno creati/verificati su GitHub (Settings > Teams).
+# Se non esistono, CODEOWNERS è ignorato e nessuna review viene assegnata automaticamente.
 
 # Crittografia, wire protocol, pairing QRv2, APDU, mDNS
 /shared-core-rust/ @nfc-remote-core
