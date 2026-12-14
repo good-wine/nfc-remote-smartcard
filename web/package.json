@@ -11,9 +11,9 @@
     "preview": "vite preview --port 4173"
   },
   "devDependencies": {
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.2"
   },
   "dependencies": {
     "jsqr": "^1.4.0"
