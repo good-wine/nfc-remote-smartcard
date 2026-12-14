@@ -6,6 +6,9 @@
 //   validazione dell'app nativa.
 // - Fotocamera (getUserMedia + jsQR) per inquadrare il QR della tray; il testo
 //   passa sempre dal core WASM prima di essere mostrato.
+// UX: stato dell'arte — stato vuoto iniziale, skeleton loading, annunci
+//   screen reader, recupero guidato dagli errori, transizioni tra stati,
+//   PWA installabile.
 import "./style.css";
 
 import init, {
@@ -37,6 +40,7 @@ const $ = <T extends HTMLElement>(id: string): T => {
 };
 
 const netBadge = $<HTMLElement>("net-badge");
+const netSpinner = $<HTMLElement>("net-spinner");
 const installBtn = $<HTMLButtonElement>("install");
 const scanVideo = $<HTMLVideoElement>("scan-video");
 const scanStartBtn = $<HTMLButtonElement>("scan-start");
@@ -44,24 +48,31 @@ const scanStopBtn = $<HTMLButtonElement>("scan-stop");
 const scanManual = $<HTMLTextAreaElement>("scan-manual");
 const scanAnalyseBtn = $<HTMLButtonElement>("scan-analyse");
 const scanResult = $<HTMLElement>("scan-result");
-const scanError = $<HTMLElement>("scan-error");
-const scanNext = $<HTMLElement>("scan-next");
+const scanFrame = $<HTMLElement>("scan-frame");
+const scanLine = $<HTMLElement>("scan-line");
 const offlineBanner = $<HTMLElement>("offline-banner");
 const retryBtn = $<HTMLButtonElement>("retry");
+const toastEl = $<HTMLElement>("toast");
+const emptyState = $<HTMLElement>("empty-state");
+const scannerCard = $<HTMLElement>("scanner-card");
+const emptyScanBtn = $<HTMLButtonElement>("empty-scan");
+const scanAlert = $<HTMLElement>("scan-alert");
+const scanAlertTitle = $<HTMLElement>("scan-alert-title");
+const scanAlertMsg = $<HTMLElement>("scan-alert-msg");
+const scanNext = $<HTMLElement>("scan-next");
 
 // ---------------------------------------------------------------------------
 // Stato
 // ---------------------------------------------------------------------------
 
+type ScanState = "idle" | "scanning" | "valid" | "expired" | "invalid" | "error";
+
 let scanner: QrScanner | null = null;
 let installedPrompt: BeforeInstallPromptEvent | null = null;
-
-/** Messaggio da un errore JS: `wasm-bindgen` con `Result<T, JsValue>` lancia
- * il valore grezzo (spesso una stringa), non un `Error`. */
-function errMsg(e: unknown): string {
-  if (e instanceof Error) return e.message;
-  return String(e);
-}
+let currentState: ScanState = "idle";
+let autoStopTimer: ReturnType<typeof setTimeout> | null = null;
+let installDismissed = sessionStorage.getItem("nfc-install-dismissed") === "1";
+let coreLoaded = false;
 
 // ---------------------------------------------------------------------------
 // Core WASM
@@ -69,6 +80,7 @@ function errMsg(e: unknown): string {
 
 async function loadCore(): Promise<void> {
   await init();
+  coreLoaded = true;
   window.nfcCore = {
     ready: Promise.resolve(),
     parsePairingQr: (text: string) =>
@@ -78,34 +90,161 @@ async function loadCore(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Scanner
+// Toast
 // ---------------------------------------------------------------------------
 
-interface ScannedQr {
-  v: number;
-  ip: string;
-  port: number;
-  host: string | null;
-  tls_port: number | null;
-  has_tls_pin: boolean;
-  pq: number;
-  wants_pq: boolean;
-  expiry: { kind: string; secs: number | null };
-  qr_len: number;
-  /** Scadenza grezza nel testo QR (`NFC://`): assente se il vettore è senza TTL. */
-  exp_unix?: number | null;
+function toast(msg: string, kind: "ok" | "err" | "warn" = "ok", ms = 2500): void {
+  toastEl.textContent = msg;
+  toastEl.className = `nfc-toast nfc-toast--${kind} nfc-toast--visible`;
+  void toastEl.offsetHeight;
+  window.clearTimeout((toastEl as any)._t);
+  (toastEl as any)._t = window.setTimeout(() => {
+    toastEl.classList.remove("nfc-toast--visible");
+  }, ms);
+}
+
+// ---------------------------------------------------------------------------
+// UI: vista vuota vs scanner
+// ---------------------------------------------------------------------------
+
+function showEmptyState(): void {
+  emptyState.hidden = false;
+  scannerCard.hidden = true;
+  scanAlert.hidden = true;
+  scanResult.hidden = true;
+  scanNext.hidden = true;
+  currentState = "idle";
+}
+
+function showScanner(): void {
+  emptyState.hidden = true;
+  scannerCard.hidden = false;
+}
+
+// ---------------------------------------------------------------------------
+// UI: stati scansione
+// ---------------------------------------------------------------------------
+
+function setScanState(state: ScanState): void {
+  if (currentState === state) return;
+  currentState = state;
+
+  scanFrame.classList.remove(
+    "scan-frame--valid",
+    "scan-frame--err",
+    "scan-frame--idle"
+  );
+  scanLine.classList.remove("scan-line--ok", "scan-line--err");
+
+  scanResult.hidden = true;
+  scanAlert.hidden = true;
+  scanNext.hidden = true;
+
+  switch (state) {
+    case "idle":
+      scanFrame.classList.add("scan-frame--idle");
+      scanStartBtn.hidden = false;
+      scanStartBtn.disabled = false;
+      scanStartBtn.dataset["scanning"] = "false";
+      scanStopBtn.hidden = true;
+      scanVideo.hidden = true;
+      scanManual.disabled = false;
+      scanAnalyseBtn.disabled = false;
+      break;
+    case "scanning":
+      scanStartBtn.hidden = true;
+      scanStopBtn.hidden = false;
+      scanVideo.hidden = false;
+      scanManual.disabled = true;
+      scanAnalyseBtn.disabled = true;
+      break;
+    case "valid":
+      scanFrame.classList.add("scan-frame--valid");
+      scanLine.classList.add("scan-line--ok");
+      scanStartBtn.hidden = false;
+      scanStartBtn.disabled = false;
+      scanStartBtn.dataset["scanning"] = "false";
+      scanStopBtn.hidden = true;
+      scanVideo.hidden = true;
+      scanNext.hidden = false;
+      autoStopTimer = window.setTimeout(() => {
+        if (scanner) scanner.stop();
+        showEmptyState();
+      }, 5000);
+      break;
+    case "expired":
+      scanFrame.classList.add("scan-frame--err");
+      scanLine.classList.add("scan-line--err");
+      scanStartBtn.hidden = false;
+      scanStartBtn.disabled = false;
+      scanStartBtn.dataset["scanning"] = "false";
+      scanStopBtn.hidden = true;
+      scanVideo.hidden = true;
+      scanNext.hidden = true;
+      break;
+    case "invalid":
+      scanFrame.classList.add("scan-frame--err");
+      scanLine.classList.add("scan-line--err");
+      scanStartBtn.hidden = false;
+      scanStartBtn.disabled = false;
+      scanStartBtn.dataset["scanning"] = "false";
+      scanStopBtn.hidden = true;
+      scanVideo.hidden = true;
+      break;
+    case "error":
+      scanStartBtn.hidden = false;
+      scanStartBtn.disabled = false;
+      scanStartBtn.dataset["scanning"] = "false";
+      scanStopBtn.hidden = true;
+      scanVideo.hidden = true;
+      break;
+  }
+}
+
+function showScanError(title: string, msg: string, kind: "err" | "warn" = "err"): void {
+  scanAlert.hidden = false;
+  scanAlert.className = `nfc-alert nfc-alert--${kind}`;
+  scanAlertTitle.textContent = title;
+  scanAlertMsg.textContent = msg;
+  scanAlert.setAttribute("aria-live", "polite");
+  // Annuncio per screen reader
+  const announce = document.createElement("div");
+  announce.className = "nfc-sr-only";
+  announce.textContent = `${title}: ${msg}`;
+  document.body.appendChild(announce);
+  window.setTimeout(() => document.body.removeChild(announce), 1000);
+  toast(title, kind === "err" ? "err" : "warn", 4000);
 }
 
 function showScanResult(parsed: string): void {
-  const info = JSON.parse(parsed) as ScannedQr;
-  scanError.textContent = "";
+  const info = JSON.parse(parsed) as {
+    v: number;
+    ip: string;
+    port: number;
+    host: string | null;
+    tls_port: number | null;
+    has_tls_pin: boolean;
+    pq: number;
+    wants_pq: boolean;
+    expiry: { kind: string; secs: number | null };
+    qr_len: number;
+    exp_unix?: number | null;
+  };
+  scanAlert.hidden = true;
   const rows: Array<[string, string]> = [
     ["versione QR", `v${info.v}`],
     ["protocollo", info.wants_pq ? "ibrido X25519 + ML-KEM-768" : "classico X25519"],
     ["host", info.host ?? info.ip],
     ["porta canale", info.tls_port ? String(info.tls_port) : String(info.port)],
     ["pin TLS", info.has_tls_pin ? "sì (SHA-256 foglia)" : "no"],
-    ["scadenza", info.expiry.kind === "expired" ? "SCADUTO" : info.expiry.kind === "valid" ? `valido (${info.expiry.secs}s)` : "non indicata"],
+    [
+      "scadenza",
+      info.expiry.kind === "expired"
+        ? "SCADUTO"
+        : info.expiry.kind === "valid"
+          ? `valido (${info.expiry.secs}s)`
+          : "non indicata",
+    ],
   ];
   scanResult.replaceChildren(
     ...[...rows.flatMap(([k, v]) => {
@@ -117,31 +256,40 @@ function showScanResult(parsed: string): void {
     })],
   );
   scanResult.hidden = false;
-  scanNext.textContent =
-    "QR valido. Sul desktop compare la notifica di scansione; completa l'accoppiamento con l'app NFC Remote nativa, dove riceverai la SAS da confrontare su entrambi gli schermi. Questa webapp è solo lo scanner.";
-  scanNext.hidden = false;
-  if (info.expiry.kind === "expired") {
-    scanError.textContent = "QR scaduto: rigenera il QR dalla tray del desktop.";
-    scanError.hidden = false;
-  } else {
-    // Beacon informativo: dice al desktop che un browser ha inquadrato il QR
-    // (notifica "QR scansionato"). NON è l'associazione — quella richiede
-    // l'handshake dell'app nativa. Best-effort e silenzioso: se il POST non
-    // passa (es. origine non autorizzata) la scansione resta comunque valida.
-    void fetch("/v1/scan", { method: "POST", keepalive: true }).catch(() => undefined);
-  }
+  // Annuncio screen reader per risultato
+  const announce = document.createElement("div");
+  announce.className = "nfc-sr-only";
+  announce.textContent = `QR valido: versione ${info.v}, protocollo ${info.wants_pq ? "ibrido post-quantum" : "classico"}, host ${info.host ?? info.ip}`;
+  document.body.appendChild(announce);
+  window.setTimeout(() => document.body.removeChild(announce), 1000);
 }
 
 function analyseQrText(text: string): void {
   const t = text.trim();
   if (!t) return;
+  if (!coreLoaded) {
+    showScanError("Core non caricato", "Il core WASM non è ancora pronto. Riprova tra un attimo.", "warn");
+    return;
+  }
   try {
     const parsed = window.nfcCore.parsePairingQr(t);
-    showScanResult(parsed);
+    const info = JSON.parse(parsed);
+    if (info.expiry?.kind === "expired") {
+      setScanState("expired");
+      showScanError("QR scaduto", "Rigenera il QR dalla tray del desktop.", "err");
+    } else {
+      setScanState("valid");
+      showScanResult(parsed);
+      toast("QR valido — associa sul desktop", "ok", 3500);
+      // Beacon informativo verso il desktop (best-effort, silenzioso)
+      void fetch("/v1/scan", { method: "POST", keepalive: true }).catch(() => undefined);
+    }
   } catch (e) {
+    setScanState("invalid");
     scanResult.hidden = true;
-    scanError.textContent = `QR non valido: ${errMsg(e)}`;
-    scanError.hidden = false;
+    showScanError("QR non valido", errMsg(e), "err");
+    // Auto-focus sul campo manuale per facilitare il recupero
+    scanManual.focus();
   }
 }
 
@@ -150,7 +298,7 @@ function fotocameraHint(e: unknown): string {
   const nome = e instanceof DOMException ? e.name : "";
   switch (nome) {
     case "NotAllowedError":
-      return "autorizzazione negata. Su Firefox mobile la fotocamera richiede un certificato fidato: installa la CA locale sul telefono (o usa Chrome), autorizza la fotocamera e riprova";
+      return "autorizzazione negata. Su Firefox mobile installa la CA locale sul telefono, autorizza la fotocamera e riprova";
     case "NotFoundError":
       return "nessuna fotocamera trovata su questo dispositivo";
     case "NotReadableError":
@@ -163,39 +311,51 @@ function fotocameraHint(e: unknown): string {
   }
 }
 
+function errMsg(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  return String(e);
+}
+
 scanStartBtn.addEventListener("click", async () => {
-  scanStartBtn.disabled = true;
-  scanStartBtn.hidden = true;
-  scanError.textContent = "";
+  if (autoStopTimer) {
+    window.clearTimeout(autoStopTimer);
+    autoStopTimer = null;
+  }
+  showScanner();
+  setScanState("scanning");
+  scanAlert.hidden = true;
   try {
     scanner = new QrScanner(scanVideo);
     await scanner.start((text) => {
       analyseQrText(text);
-      scanVideo.hidden = true;
-      scanStopBtn.hidden = true;
-      scanStartBtn.hidden = false;
-      scanStartBtn.disabled = false;
       return "stop";
     });
-    scanVideo.hidden = false;
-    scanStopBtn.hidden = false;
   } catch (e) {
-    scanStartBtn.disabled = false;
-    scanStartBtn.hidden = false;
-    scanError.textContent = `fotocamera non disponibile (${fotocameraHint(e)}). In alternativa: incolla il testo qui sotto.`;
-    scanError.hidden = false;
+    setScanState("error");
+    showScanError(
+      "Fotocamera non disponibile",
+      `${fotocameraHint(e)}. In alternativa: incolla il testo qui sotto.`,
+      "err"
+    );
+    toast("Fotocamera non disponibile", "err", 4000);
   }
 });
 
 scanStopBtn.addEventListener("click", () => {
   scanner?.stop();
-  scanVideo.hidden = true;
-  scanStopBtn.hidden = true;
-  scanStartBtn.disabled = false;
-  scanStartBtn.hidden = false;
+  showEmptyState();
 });
 
-scanAnalyseBtn.addEventListener("click", () => analyseQrText(scanManual.value));
+scanAnalyseBtn.addEventListener("click", () => {
+  showScanner();
+  analyseQrText(scanManual.value);
+});
+
+// Pulsante stato vuoto: avvia direttamente lo scanner
+emptyScanBtn.addEventListener("click", () => {
+  showScanner();
+  scanStartBtn.click();
+});
 
 // ---------------------------------------------------------------------------
 // Stato engine (solo l'indicatore di raggiungibilità)
@@ -206,6 +366,7 @@ interface EngineStatus {
 }
 
 async function refreshStatus(): Promise<void> {
+  netSpinner.hidden = false;
   try {
     const res = await fetch("/v1/status", { headers: { accept: "application/json" } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -214,43 +375,60 @@ async function refreshStatus(): Promise<void> {
     netBadge.dataset["state"] = "online";
     netBadge.textContent = "online";
     offlineBanner.hidden = true;
+    toast("Engine connesso", "ok", 2000);
   } catch {
     netBadge.dataset["state"] = "offline";
     netBadge.textContent = "offline";
     offlineBanner.hidden = false;
+  } finally {
+    netSpinner.hidden = true;
   }
 }
 
 // ---------------------------------------------------------------------------
-// PWA
+// PWA: install prompt + service worker aggiornamento
 // ---------------------------------------------------------------------------
 
-function setupPwa(): void {
+async function setupPwa(): Promise<void> {
+  // Install prompt — mostra solo se non già dismesso in questa sessione
   window.addEventListener("beforeinstallprompt", (e) => {
     const prompt = e as BeforeInstallPromptEvent;
     prompt.preventDefault();
+    if (installDismissed) return;
     installedPrompt = prompt;
     installBtn.hidden = false;
   });
-  installBtn.addEventListener("click", () => {
-    void installedPrompt?.prompt();
+  installBtn.addEventListener("click", async () => {
+    await installedPrompt?.prompt();
     installedPrompt = null;
     installBtn.hidden = true;
+    sessionStorage.setItem("nfc-install-dismissed", "1");
+    toast("App installata", "ok", 2500);
   });
-  if ("serviceWorker" in navigator) {
-    // Solo se l'app è servita da nfc.local: in dev (5173) non deve cacheare.
-    if (location.protocol === "https:") {
-      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+
+  // Service worker: solo su HTTPS (nfc.local). In dev (vite) non cacheare.
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    const reg = await navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    if (reg) {
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!sessionStorage.getItem("nfc-sw-reloaded")) {
+          sessionStorage.setItem("nfc-sw-reloaded", "1");
+          location.reload();
+        }
+      });
+      reg.addEventListener("updatefound", () => {
+        const installingWorker = reg.installing;
+        if (!installingWorker) return;
+        installingWorker.addEventListener("statechange", () => {
+          if (
+            installingWorker.state === "installed" &&
+            navigator.serviceWorker.controller
+          ) {
+            toast("Nuova versione disponibile — ricarica la pagina", "warn", 5000);
+          }
+        });
+      });
     }
-    // Quando un SW nuovo prende il controllo (skipWaiting dopo un deploy) la
-    // pagina in scheda è ancora quella vecchia: si ricarica una volta sola, così
-    // l'utente non resta mai sulla versione servita dalla cache precedente.
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (!sessionStorage.getItem("nfc-sw-reloaded")) {
-        sessionStorage.setItem("nfc-sw-reloaded", "1");
-        location.reload();
-      }
-    });
   }
 }
 
@@ -259,17 +437,21 @@ function setupPwa(): void {
 // ---------------------------------------------------------------------------
 
 async function main(): Promise<void> {
-  // Marcatore di build: identifica senza ambiguità la versione servita.
   document.getElementById("build-meta")!.textContent = `NFC Remote · build ${__BUILD_TS__}`;
   setupPwa();
+
+  // Stato iniziale: mostra empty state finché l'utente non interagisce
+  showEmptyState();
 
   try {
     await loadCore();
   } catch (e) {
-    // Senza `application/wasm` dall'engine il modulo non si carica: il resto
-    // della webapp resta usabile, lo segnaliamo nel log.
-    scanError.textContent = `core WASM non caricato (${errMsg(e)}): impossibile validare i QR.`;
-    scanError.hidden = false;
+    showScanError(
+      "Core WASM non caricato",
+      `Impossibile validare i QR (${errMsg(e)}).`,
+      "err"
+    );
+    toast("Core WASM non caricato", "err", 6000);
   }
 
   retryBtn.addEventListener("click", () => void refreshStatus());

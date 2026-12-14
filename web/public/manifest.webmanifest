@@ -1,7 +1,7 @@
 {
   "name": "NFC Remote",
   "short_name": "NFC Remote",
-  "description": "Smartphone come lettore smartcard remoto: E2EE ibrido X25519 + ML-KEM-768.",
+  "description": "Smartphone come lettore smartcard remoto: scanner QR di pairing, E2EE ibrido X25519 + ML-KEM-768.",
   "id": "/",
   "start_url": "./",
   "scope": "./",
@@ -9,7 +9,7 @@
   "orientation": "portrait-primary",
   "background_color": "#0b0d12",
   "theme_color": "#0b0d12",
-  "categories": ["utilities", "productivity"],
+  "categories": ["utilities", "productivity", "security"],
   "lang": "it",
   "dir": "ltr",
   "icons": [
@@ -18,8 +18,5 @@
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
-  "shortcuts": [
-    { "name": "Console APDU", "url": "./?view=console" },
-    { "name": "Accoppa", "url": "./?view=pair" }
-  ]
+  "launch_handler": { "client_mode": ["navigate-existing", "auto"] }
 }

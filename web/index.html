@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0d12" />
-    <meta name="description" content="NFC Remote — usa lo smartphone come lettore smartcard remoto, E2EE ibrido post-quantum." />
+    <meta name="description" content="NFC Remote — usa lo smartphone come lettore smartcard remoto, scanner QR di pairing, E2EE ibrido post-quantum." />
     <title>NFC Remote</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -17,47 +17,107 @@
       <header class="topbar">
         <h1>NFC Remote</h1>
         <div class="topbar-actions">
-          <span id="net-badge" class="badge" data-state="offline">offline</span>
-          <button id="install" class="ghost" hidden>Installa</button>
+          <span id="net-badge" class="nfc-badge" data-state="offline" role="status" aria-label="Stato engine">
+            <span class="nfc-spinner" id="net-spinner" hidden></span>
+            offline
+          </span>
+          <button id="install" class="nfc-btn nfc-btn--ghost" hidden>Installa app</button>
         </div>
       </header>
 
-      <div id="offline-banner" class="offline-banner" role="status" hidden>
+      <div id="offline-banner" class="offline-banner" role="status" hidden aria-live="polite">
         <span>Engine non raggiungibile: controlla che il desktop sia acceso e sulla stessa rete.</span>
-        <button id="retry" class="ghost">Riprova</button>
+        <button id="retry" class="nfc-btn nfc-btn--ghost">Riprova</button>
       </div>
 
       <main>
-        <!-- La webapp è SOLO lo scanner del QR di pairing del desktop: il QR lo
-             genera e l'approvazione la fa l'app desktop (tray). Niente altro. -->
-        <section id="view-scanner" class="view is-active">
-          <div class="card">
-            <div class="card-head">
-              <h2>Scansiona QR di pairing</h2>
-              <button id="scan-stop" class="ghost" hidden>Ferma</button>
-            </div>
-            <video id="scan-video" class="scan-video" playsinline muted hidden></video>
-            <div class="row">
-              <button id="scan-start" class="primary">Avvia fotocamera</button>
-              <button id="scan-analyse" class="ghost">Analizza testo</button>
-            </div>
-            <p class="note">
-              Inquadra con la fotocamera il QR mostrato nella tray del desktop. Il
-              testo scansionato è validato dal core Rust in WASM (stessa
-              validazione del telefono nativo): se il QR è malformato o scaduto
-              viene rifiutato qui, prima di fidarsene.
+        <!-- La webapp è SOLO lo scanner del QR di pairing del desktop:
+             il QR lo genera l'app desktop (tray) e lì avviene l'approvazione.
+             Niente altro: nessuna console, nessun consenso, nessuna scheda. -->
+        <section id="view-scanner" class="view is-active" aria-label="Scanner QR di pairing">
+
+          <!-- Stato vuoto iniziale (prima di qualsiasi scansione) -->
+          <div id="empty-state" class="nfc-empty-state nfc-fade-in">
+            <div class="nfc-empty-state__icon" aria-hidden="true">📱</div>
+            <h3>Associa il telefono al desktop</h3>
+            <p>
+              Inquadra con la fotocamera il QR mostrato nella tray dell'app NFC Remote sul PC.
+              Il testo viene validato dal core Rust in WASM prima di fidarsene: QR malformati o scaduti
+              vengono rifiutati qui, prima di inviare qualsiasi cosa al desktop.
             </p>
-            <label for="scan-manual">Oppure incolla il testo di pairing</label>
-            <textarea id="scan-manual" rows="4" spellcheck="false" placeholder="NFC://2/…"></textarea>
-            <p id="scan-error" class="scan-error" hidden></p>
-            <dl id="scan-result" class="kv scan-result" hidden></dl>
-            <p id="scan-next" class="note" hidden></p>
+            <button id="empty-scan" class="nfc-btn nfc-btn--primary">Avvia fotocamera</button>
           </div>
+
+          <!-- Scheda scanner (nascosta finché non parte la scansione) -->
+          <div id="scanner-card" class="nfc-card nfc-card--raised nfc-hidden nfc-fade-in">
+            <div class="nfc-card-head">
+              <h2>Scansiona QR di pairing</h2>
+              <button id="scan-stop" class="nfc-btn nfc-btn--ghost" hidden>Ferma</button>
+            </div>
+
+            <div class="scanner-section">
+              <div class="scanner-wrap">
+                <video
+                  id="scan-video"
+                  class="scanner-video"
+                  playsinline
+                  muted
+                  hidden
+                ></video>
+                <div class="scanner-overlay">
+                  <div class="scan-frame" id="scan-frame">
+                    <div class="scan-corner scan-corner--tl"></div>
+                    <div class="scan-corner scan-corner--tr"></div>
+                    <div class="scan-corner scan-corner--bl"></div>
+                    <div class="scan-corner scan-corner--br"></div>
+                    <div class="scan-line" id="scan-line"></div>
+                    <div class="scan-overlay-center" aria-hidden="true">Inquadra il QR</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="nfc-row">
+                <button id="scan-start" class="nfc-btn nfc-btn--primary" data-scanning="false">
+                  Avvia fotocamera
+                </button>
+                <button id="scan-analyse" class="nfc-btn nfc-btn--ghost">Analizza testo</button>
+              </div>
+
+              <p class="nfc-note">
+                Inquadra con la fotocamera il QR mostrato nella tray del desktop.
+                Il testo scansionato è validato dal core Rust in WASM (stessa
+                validazione del telefono nativo): se il QR è malformato o scaduto
+                viene rifiutato qui, prima di fidarsene.
+              </p>
+
+              <label for="scan-manual" class="nfc-label">Oppure incolla il testo di pairing</label>
+              <textarea id="scan-manual" rows="4" spellcheck="false" placeholder="NFC://2/…"></textarea>
+
+              <div id="scan-alert" class="nfc-alert nfc-alert--err nfc-hidden" role="alert" aria-live="polite">
+                <span class="nfc-alert__icon" aria-hidden="true">⚠️</span>
+                <div class="nfc-alert__body">
+                  <p class="nfc-alert__title" id="scan-alert-title">Errore</p>
+                  <p id="scan-alert-msg"></p>
+                </div>
+              </div>
+
+              <dl id="scan-result" class="nfc-kv qr-result" hidden></dl>
+              <p id="scan-next" class="nfc-note" hidden>
+                QR valido. Sul desktop compare la notifica di scansione; completa
+                l'accoppiamento con l'app NFC Remote nativa, dove riceverai la SAS
+                da confrontare su entrambi gli schermi. Questa webapp è solo lo scanner.
+              </p>
+            </div>
+          </div>
+
         </section>
       </main>
-    </div>
 
-    <footer id="build-meta" class="build-meta" aria-hidden="true"></footer>
-    <script type="module" src="/src/main.ts"></script>
+      <footer id="build-meta" class="build-meta" aria-hidden="true"></footer>
+
+      <div id="toast" class="nfc-toast" role="status" aria-live="polite"></div>
+
+      <script type="module" src="/src/main.ts"></script>
+    </div>
   </body>
 </html>

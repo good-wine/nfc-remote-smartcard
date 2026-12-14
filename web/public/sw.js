@@ -7,7 +7,7 @@
 // vecchio — che punta al bundle `index-<hash>.js` precedente — e l'utente
 // "vedrebbe sempre la vecchia versione". Con network-first ogni caricamento
 // recupera l'HTML corrente; la cache resta solo per l'offline.
-const CACHE = "nfc-webapp-v2";
+const CACHE = "nfc-webapp-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {

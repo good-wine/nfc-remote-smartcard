@@ -1,0 +1,76 @@
+# Pre-commit hooks — verifiche veloci prima di ogni commit.
+# Installare: `pre-commit install` (richiede `pre-commit` Python).
+# Le verifiche pesanti (clippy, cargo test, guard-security, build web) restano in CI.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.1
+    hooks:
+      - id: actionlint
+
+  - repo: local
+    hooks:
+      - id: cargo-fmt
+        name: cargo fmt --check
+        entry: bash scripts/pre-commit.sh cargo-fmt
+        language: system
+        files: \.rs$
+        pass_filenames: false
+
+      - id: shellcheck
+        name: shellcheck scripts
+        entry: bash scripts/pre-commit.sh shellcheck
+        language: system
+        files: ^scripts/.*\.sh$
+        pass_filenames: false
+
+      - id: pairing-codes
+        name: check pairing codes Rust<->TS
+        entry: bash scripts/pre-commit.sh pairing-codes
+        language: system
+        files: ^(mobile/src-tauri/src/lib\.rs|shared-ui-ts/src/i18n\.ts|.*pairing-errors\.ts)$
+        pass_filenames: false
+
+      - id: tsc-web
+        name: tsc --noEmit (web)
+        entry: bash scripts/pre-commit.sh tsc-web
+        language: system
+        files: ^web/.*\.(ts|tsx|css|html)$
+        pass_filenames: false
+
+      - id: tsc-mobile
+        name: tsc --noEmit (mobile)
+        entry: bash scripts/pre-commit.sh tsc-mobile
+        language: system
+        files: ^mobile/.*\.(ts|tsx|css|html)$
+        pass_filenames: false
+
+      - id: tsc-extension
+        name: tsc --noEmit (extension)
+        entry: bash scripts/pre-commit.sh tsc-extension
+        language: system
+        files: ^browser-extension/.*\.(ts|tsx|css|html)$
+        pass_filenames: false
+
+      - id: tsc-shared-ui
+        name: tsc --noEmit (shared-ui-ts)
+        entry: bash scripts/pre-commit.sh tsc-shared-ui
+        language: system
+        files: ^shared-ui-ts/.*\.ts$
+        pass_filenames: false
+
+      - id: typos
+        name: typos (spelling)
+        entry: bash scripts/pre-commit.sh typos
+        language: system
+        pass_filenames: false

@@ -1,313 +1,693 @@
-/* NFC Remote webapp/PWA — un solo bundle per desktop e mobile.
-   Mobile-first: il layout a colonna singola diventa a due colonne da 900px. */
+/* NFC Remote webapp/PWA — design system + scanner overlay moderno.
+   Un solo bundle per desktop e mobile. Mobile-first, due colonne da 900px. */
 
+/* ===== Token di design (replicati, non importati da shared-ui-ts:
+      web/ è un front-end autonomo per decisione architetturale) ===== */
 :root {
   color-scheme: dark;
-  --bg: #0b0d12;
-  --card: #151923;
-  --line: #262c3a;
-  --fg: #e8ecf4;
-  --muted: #98a2b8;
-  --accent: #4c8dff;
-  --ok: #35c68a;
-  --warn: #ffb020;
-  --err: #ff5c5c;
-  --radius: 12px;
+  --nfc-bg: #0b0d12;
+  --nfc-bg-elevated: #11141c;
+  --nfc-card: #151923;
+  --nfc-card-hover: #1c2230;
+  --nfc-line: #262c3a;
+  --nfc-line-hover: #3a445c;
+  --nfc-fg: #e8ecf4;
+  --nfc-fg-muted: #98a2b8;
+  --nfc-fg-subtle: #6b7588;
+  --nfc-accent: #4c8dff;
+  --nfc-accent-hover: #6aa3ff;
+  --nfc-accent-active: #3a7ae0;
+  --nfc-accent-text: #04122e;
+  --nfc-ok: #35c68a;
+  --nfc-ok-bg: color-mix(in srgb, var(--nfc-ok) 10%, transparent);
+  --nfc-ok-border: color-mix(in srgb, var(--nfc-ok) 45%, transparent);
+  --nfc-warn: #ffb020;
+  --nfc-warn-bg: color-mix(in srgb, var(--nfc-warn) 10%, transparent);
+  --nfc-warn-border: color-mix(in srgb, var(--nfc-warn) 45%, transparent);
+  --nfc-err: #ff5c5c;
+  --nfc-err-bg: color-mix(in srgb, var(--nfc-err) 10%, transparent);
+  --nfc-err-border: color-mix(in srgb, var(--nfc-err) 45%, transparent);
+  --nfc-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --nfc-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --nfc-text-xs: 0.75rem;
+  --nfc-text-sm: 0.875rem;
+  --nfc-text-base: 1rem;
+  --nfc-text-lg: 1.125rem;
+  --nfc-text-xl: 1.25rem;
+  --nfc-text-2xl: 1.5rem;
+  --nfc-text-3xl: 1.875rem;
+  --nfc-line-tight: 1.25;
+  --nfc-line-normal: 1.5;
+  --nfc-font-medium: 500;
+  --nfc-font-semibold: 600;
+  --nfc-font-bold: 700;
+  --nfc-space-1: 0.25rem;
+  --nfc-space-2: 0.5rem;
+  --nfc-space-3: 0.75rem;
+  --nfc-space-4: 1rem;
+  --nfc-space-5: 1.25rem;
+  --nfc-space-6: 1.5rem;
+  --nfc-space-8: 2rem;
+  --nfc-space-10: 2.5rem;
+  --nfc-radius-sm: 6px;
+  --nfc-radius: 10px;
+  --nfc-radius-lg: 14px;
+  --nfc-radius-full: 9999px;
+  --nfc-shadow-sm: 0 1px 2px color-mix(in srgb, #000000 40%, transparent);
+  --nfc-shadow: 0 4px 6px -1px color-mix(in srgb, #000000 30%, transparent);
+  --nfc-shadow-lg: 0 10px 15px -3px color-mix(in srgb, #000000 25%, transparent);
+  --nfc-transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+  --nfc-transition-normal: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  --nfc-transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  line-height: var(--nfc-line-normal);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+  background: var(--nfc-bg);
+  color: var(--nfc-fg);
+  font-family: var(--nfc-font-sans);
+  font-size: var(--nfc-text-base);
+  line-height: var(--nfc-line-normal);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .shell {
   max-width: 900px;
   margin: 0 auto;
   padding: 12px 14px 32px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
 /* ---------- topbar ---------- */
-
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 6px 0 12px;
+  border-bottom: 1px solid var(--nfc-line);
 }
 
 .topbar h1 {
-  font-size: 18px;
+  font-size: var(--nfc-text-lg);
   margin: 0;
   letter-spacing: -0.01em;
+  font-weight: var(--nfc-font-semibold);
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--nfc-space-2);
 }
 
-.badge {
-  font-size: 12px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--muted);
+.nfc-badge {
+  font-size: var(--nfc-text-xs);
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--nfc-radius-full);
+  border: 1px solid var(--nfc-line);
+  color: var(--nfc-fg-muted);
   white-space: nowrap;
+  background: var(--nfc-bg-elevated);
 }
 
-.badge[data-state="online"] {
-  color: var(--ok);
-  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+.nfc-badge[data-state="online"] {
+  color: var(--nfc-ok);
+  border-color: var(--nfc-ok-border);
+  background: var(--nfc-ok-bg);
 }
 
-.badge[data-state="offline"] {
-  color: var(--err);
-  border-color: color-mix(in srgb, var(--err) 40%, transparent);
+.nfc-badge[data-state="offline"] {
+  color: var(--nfc-err);
+  border-color: var(--nfc-err-border);
+  background: var(--nfc-err-bg);
 }
 
-/* ---------- cards ---------- */
-
+/* ---------- view switching ---------- */
 .view {
   display: none;
 }
 
 .view.is-active {
   display: grid;
-  gap: 14px;
+  gap: var(--nfc-space-5);
 }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 14px;
+.nfc-card {
+  background: var(--nfc-card);
+  border: 1px solid var(--nfc-line);
+  border-radius: var(--nfc-radius-lg);
+  padding: var(--nfc-space-5);
+  box-shadow: var(--nfc-shadow-sm);
 }
 
-.card h2 {
-  font-size: 15px;
-  margin: 0 0 10px;
+.nfc-card--raised {
+  box-shadow: var(--nfc-shadow);
 }
 
-.card-head {
+.nfc-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: var(--nfc-space-3);
+  margin-bottom: var(--nfc-space-3);
 }
 
-.card-head h2 {
+.nfc-card-head h2 {
   margin: 0;
+  font-size: var(--nfc-text-lg);
+  font-weight: var(--nfc-font-semibold);
 }
 
-.note {
-  color: var(--muted);
-  font-size: 13px;
-  margin: 8px 0 0;
+.nfc-note {
+  color: var(--nfc-fg-muted);
+  font-size: var(--nfc-text-sm);
+  margin: 0;
+  line-height: var(--nfc-line-normal);
 }
 
 /* ---------- form ---------- */
-
-label {
+.nfc-label {
   display: block;
-  font-size: 12px;
-  color: var(--muted);
-  margin: 12px 0 5px;
+  font-size: var(--nfc-text-xs);
+  font-weight: var(--nfc-font-medium);
+  color: var(--nfc-fg-muted);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: var(--nfc-space-1);
 }
 
-input,
-textarea {
+.nfc-input {
   width: 100%;
   font: inherit;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 13px;
-  color: var(--fg);
+  font-family: var(--nfc-font-mono);
+  font-size: var(--nfc-text-sm);
+  color: var(--nfc-fg);
   background: #0e111a;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 9px 10px;
+  border: 1px solid var(--nfc-line);
+  border-radius: var(--nfc-radius);
+  padding: 0.6rem 0.75rem;
   resize: vertical;
+  transition: border-color var(--nfc-transition-fast), box-shadow var(--nfc-transition-fast);
 }
 
-input:focus,
-textarea:focus {
-  outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
-  outline-offset: 1px;
+.nfc-input:focus {
+  outline: none;
+  border-color: var(--nfc-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nfc-accent) 20%, transparent);
 }
 
-.row {
+.nfc-row {
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
+  gap: var(--nfc-space-3);
+  margin-top: var(--nfc-space-4);
   flex-wrap: wrap;
 }
 
-button {
+.nfc-btn {
   font: inherit;
-  font-size: 14px;
-  padding: 9px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  font-size: var(--nfc-text-base);
+  font-weight: var(--nfc-font-medium);
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--nfc-radius);
+  border: 1px solid var(--nfc-line);
   background: #1b2130;
-  color: var(--fg);
+  color: var(--nfc-fg);
   cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--nfc-transition-fast),
+    background var(--nfc-transition-fast), transform var(--nfc-transition-fast);
 }
 
-button:hover:not(:disabled) {
-  border-color: #3a445c;
+.nfc-btn:hover:not(:disabled) {
+  border-color: var(--nfc-line-hover);
 }
 
-button:disabled {
-  opacity: 0.55;
-  cursor: progress;
+.nfc-btn:focus-visible {
+  outline: 2px solid var(--nfc-accent);
+  outline-offset: 2px;
 }
 
-button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #04122e;
-  font-weight: 600;
+.nfc-btn--primary {
+  background: var(--nfc-accent);
+  border-color: var(--nfc-accent);
+  color: var(--nfc-accent-text);
 }
 
-button.ghost {
+.nfc-btn--primary:hover:not(:disabled) {
+  background: var(--nfc-accent-hover);
+  border-color: var(--nfc-accent-hover);
+}
+
+.nfc-btn--ghost {
   background: transparent;
 }
 
-/* ---------- status ---------- */
-
-.kv {
-  margin: 0;
-  display: grid;
-  grid-template-columns: minmax(9rem, auto) 1fr;
-  gap: 6px 14px;
-  font-size: 13px;
+.nfc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-.kv dt {
-  color: var(--muted);
+.nfc-btn[data-scanning="true"] {
+  background: var(--nfc-fg);
+  color: #0b0d12;
+  border-color: var(--nfc-fg);
+  animation: pulseScan 2s ease-in-out infinite;
 }
 
-.kv dd {
-  margin: 0;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  word-break: break-all;
+@keyframes pulseScan {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--nfc-fg) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--nfc-fg) 0%, transparent);
+  }
 }
 
-/* ---------- scanner ---------- */
+/* ---------- scanner overlay moderno ---------- */
+.scanner-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nfc-space-4);
+}
 
-.scan-video {
-  display: block;
+.scanner-wrap {
+  position: relative;
   width: 100%;
-  max-height: 320px;
-  object-fit: cover;
-  border-radius: 10px;
+  max-width: 340px;
+  aspect-ratio: 1;
+  border-radius: var(--nfc-radius-lg);
+  overflow: hidden;
+  border: 2px solid var(--nfc-line);
   background: #000;
-  margin-bottom: 10px;
+  box-shadow: var(--nfc-shadow-lg);
 }
 
-.scan-video[hidden] {
+.scanner-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scanner-video[hidden] {
   display: none;
 }
 
+.scanner-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.scan-frame {
+  position: relative;
+  width: 78%;
+  height: 78%;
+  border: 2px solid var(--nfc-accent);
+  border-radius: var(--nfc-radius);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nfc-accent) 30%, transparent);
+}
+
+/* Angoli del riquadro QR */
+.scan-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--nfc-accent);
+}
+
+.scan-corner--tl { top: -3px; left: -3px; border-right: none; border-bottom: none; }
+.scan-corner--tr { top: -3px; right: -3px; border-left: none; border-bottom: none; }
+.scan-corner--bl { bottom: -3px; left: -3px; border-right: none; border-top: none; }
+.scan-corner--br { bottom: -3px; right: -3px; border-left: none; border-top: none; }
+
+.scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(to right, transparent, var(--nfc-accent), transparent);
+  border-radius: 2px;
+  animation: scanMove 2.2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.scan-line--ok {
+  background: linear-gradient(to right, transparent, var(--nfc-ok), transparent);
+}
+
+.scan-line--err {
+  background: linear-gradient(to right, transparent, var(--nfc-err), transparent);
+}
+
+/* ---------- errore scansione ---------- */
 .scan-error {
-  color: var(--err);
-  font-size: 13px;
-  border: 1px solid color-mix(in srgb, var(--err) 40%, transparent);
-  border-radius: 8px;
-  padding: 8px 10px;
+  color: var(--nfc-err);
+  font-size: var(--nfc-text-sm);
+  border: 1px solid var(--nfc-err-border);
+  border-radius: var(--nfc-radius);
+  padding: 0.6rem 0.9rem;
+  background: var(--nfc-err-bg);
 }
 
 .scan-error[hidden] {
   display: none;
 }
 
-.scan-result {
-  margin-top: 10px;
-}
-
-/* ---------- accessibilità: focus tastiera ---------- */
-
-button:focus-visible,
-summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-button[aria-busy="true"] {
-  position: relative;
-  color: transparent;
-}
-
-button[aria-busy="true"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--fg) 25%, transparent);
-  border-top-color: var(--fg);
-  animation: spin 0.7s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+@keyframes scanMove {
+  0% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  45% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0.4;
   }
 }
 
-/* ---------- engine offline (banner + retry) ---------- */
+.scan-frame--valid {
+  border-color: var(--nfc-ok);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--nfc-ok) 25%, transparent);
+  animation: validPulse 0.7s ease-in-out infinite;
+}
+
+.scan-frame--valid .scan-corner {
+  border-color: var(--nfc-ok);
+}
+
+.scan-frame--valid .scan-line {
+  background: linear-gradient(to right, transparent, var(--nfc-ok), transparent);
+  animation: scanMove 1.2s linear infinite;
+}
+
+.scan-frame--err {
+  border-color: var(--nfc-err);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--nfc-err) 25%, transparent);
+  animation: errShake 0.5s ease-in-out;
+}
+
+.scan-frame--err .scan-corner {
+  border-color: var(--nfc-err);
+}
+
+@keyframes validPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--nfc-ok) 25%, transparent);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--nfc-ok) 15%, transparent);
+  }
+}
+
+@keyframes errShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.scan-overlay-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font-size: var(--nfc-text-xs);
+  font-weight: var(--nfc-font-medium);
+  color: var(--nfc-accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0.8;
+  mix-blend-mode: difference;
+}
+
+/* ---------- risultato QR ---------- */
+.qr-result {
+  margin-top: var(--nfc-space-3);
+}
+
+.nfc-kv {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: 0.5rem 1rem;
+  font-size: var(--nfc-text-sm);
+}
+
+.nfc-kv dt {
+  color: var(--nfc-fg-muted);
+}
+
+.nfc-kv dd {
+  margin: 0;
+  font-family: var(--nfc-font-mono);
+  word-break: break-all;
+}
+
+.scan-guide {
+  margin-top: var(--nfc-space-3);
+  padding: var(--nfc-space-3);
+  background: var(--nfc-bg-elevated);
+  border: 1px solid var(--nfc-line);
+  border-radius: var(--nfc-radius);
+  color: var(--nfc-fg-muted);
+  font-size: var(--nfc-text-sm);
+  line-height: var(--nfc-line-normal);
+}
+
+/* ---------- stati ---------- */
+.nfc-badge--online { color: var(--nfc-ok); }
+.nfc-badge--offline { color: var(--nfc-err); }
 
 .offline-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  color: var(--err);
-  background: color-mix(in srgb, var(--err) 9%, transparent);
-  border: 1px solid color-mix(in srgb, var(--err) 40%, transparent);
+  gap: var(--nfc-space-3);
+  margin-bottom: var(--nfc-space-4);
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--nfc-radius);
+  font-size: var(--nfc-text-sm);
+  color: var(--nfc-err);
+  background: var(--nfc-err-bg);
+  border: 1px solid var(--nfc-err-border);
 }
 
 .offline-banner[hidden] {
   display: none;
 }
 
-.offline-banner .ghost {
-  border-color: color-mix(in srgb, var(--err) 40%, transparent);
-  padding: 5px 10px;
-  font-size: 12px;
+/* ---------- componenti UX (duplicati da shared-ui-ts: web è autonomo) ---------- */
+
+.nfc-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid color-mix(in srgb, var(--nfc-line) 50%, transparent);
+  border-top-color: var(--nfc-accent);
+  border-radius: 50%;
+  animation: nfc-spin 0.8s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: var(--nfc-space-2);
+}
+
+@keyframes nfc-spin {
+  to { transform: rotate(360deg); }
+}
+
+.nfc-empty-state {
+  text-align: center;
+  padding: var(--nfc-space-10) var(--nfc-space-6);
+  color: var(--nfc-fg-muted);
+}
+
+.nfc-empty-state__icon {
+  font-size: var(--nfc-text-3xl);
+  margin-bottom: var(--nfc-space-4);
+  opacity: 0.5;
+  display: block;
+}
+
+.nfc-empty-state h3 {
+  font-size: var(--nfc-text-lg);
+  color: var(--nfc-fg);
+  margin: 0 0 var(--nfc-space-2);
+  font-weight: var(--nfc-font-semibold);
+}
+
+.nfc-empty-state p {
+  font-size: var(--nfc-text-sm);
+  line-height: var(--nfc-line-normal);
+  max-width: 280px;
+  margin: 0 auto var(--nfc-space-5);
+}
+
+.nfc-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nfc-space-3);
+  padding: var(--nfc-space-3) var(--nfc-space-4);
+  border-radius: var(--nfc-radius);
+  font-size: var(--nfc-text-sm);
+  line-height: var(--nfc-line-normal);
+  border: 1px solid transparent;
+  background: var(--nfc-bg-elevated);
+  margin-top: var(--nfc-space-3);
+}
+
+.nfc-alert--err {
+  border-color: var(--nfc-err-border);
+  background: var(--nfc-err-bg);
+  color: var(--nfc-err);
+}
+
+.nfc-alert--warn {
+  border-color: var(--nfc-warn-border);
+  background: var(--nfc-warn-bg);
+  color: var(--nfc-warn);
+}
+
+.nfc-alert--ok {
+  border-color: var(--nfc-ok-border);
+  background: var(--nfc-ok-bg);
+  color: var(--nfc-ok);
+}
+
+.nfc-alert__icon {
+  font-size: var(--nfc-text-lg);
+  line-height: 1;
+  margin-top: 0.05em;
+  flex-shrink: 0;
+}
+
+.nfc-alert__body {
+  flex: 1;
+}
+
+.nfc-alert__title {
+  font-weight: var(--nfc-font-semibold);
+  margin: 0 0 var(--nfc-space-1);
+}
+
+/* Transizioni tra stati */
+.nfc-fade-in {
+  animation: nfc-fadeIn var(--nfc-transition-normal) ease-out;
+}
+
+@keyframes nfc-fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- accessibilità ---------- */
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--nfc-accent);
+  outline-offset: 2px;
+}
+
+.nfc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- toast ---------- */
+.nfc-toast {
+  position: fixed;
+  inset-inline-start: 50%;
+  translate: -50%;
+  bottom: env(safe-area-inset-bottom, 1.5rem);
+  z-index: 60;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--nfc-radius-full);
+  background: #11141c;
+  border: 1px solid var(--nfc-line);
+  color: var(--nfc-fg);
+  font-size: var(--nfc-text-sm);
+  font-weight: var(--nfc-font-medium);
+  box-shadow: var(--nfc-shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--nfc-transition-normal), transform var(--nfc-transition-normal);
+  transform: translate(-50%, 1rem);
+}
+
+.nfc-toast--visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.nfc-toast--ok {
+  border-color: var(--nfc-ok-border);
+  color: var(--nfc-ok);
+}
+
+.nfc-toast--err {
+  border-color: var(--nfc-err-border);
+  color: var(--nfc-err);
+}
+
+.nfc-toast--warn {
+  border-color: var(--nfc-warn-border);
+  color: var(--nfc-warn);
 }
 
 /* ---------- desktop ---------- */
-
 @media (min-width: 900px) {
   .shell {
     padding-top: 24px;
   }
 }
-/* Marcatore di build: versione servita a piè di pagina. */
+
+/* ---------- build meta ---------- */
 .build-meta {
+  margin-top: auto;
   padding: 8px 16px 20px;
-  font-size: 10px;
+  font-size: var(--nfc-text-xs);
   letter-spacing: 0.04em;
   text-align: center;
-  color: var(--muted);
+  color: var(--nfc-fg-subtle);
   opacity: 0.6;
   font-variant-numeric: tabular-nums;
 }

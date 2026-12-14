@@ -33,9 +33,41 @@ Frontend (each subproject is its own npm project with its own `package-lock.json
 
 ## Workflow
 
-- Branch from `main`; PR titles must be Conventional Commits (`lint.yml` `pr-title` job). Release changelogs are generated from them via `cliff.toml`, so an invented type silently disappears from the changelog.
-- CI also gates `scripts/*.sh` with shellcheck (severity warning), spelling with typos, workflow security with zizmor/actionlint, and dependencies with cargo-deny + rustsec. Run `shellcheck scripts/*.sh` when editing scripts.
+- Branch from `main`; branch naming convention: `feat/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>`. PR titles must be Conventional Commits (`lint.yml` `pr-title` job) — with squash-merge the PR title becomes the commit on `main`. Release changelogs are generated from them via `cliff.toml`, so an invented type silently disappears from the changelog.
+- Reviewers per area are assigned in `.github/CODEOWNERS`; high-risk areas (`shared-core-rust/`, `shared-ui-ts/`, `mobile/gen/`, `scripts/guard-security-2026.sh`, `Cargo.toml`/`deny.toml`) need a maintainer.
+- CI also gates `scripts/*.sh` with shellcheck (severity warning — tutti gli script sono puliti), spelling with typos, workflow security with zizmor/actionlint, and dependencies with cargo-deny + rustsec. Run `shellcheck scripts/*.sh` when editing scripts.
+- Pre-commit hooks (`.pre-commit-config.yaml`, `scripts/pre-commit.sh`): `cargo fmt --check`, shellcheck, pairing-codes contract, `tsc --noEmit` per ogni frontend, typos. Installare con `pre-commit install`.
+- Dependabot (`.github/dependabot.yml`): bump settimanale automatico per Cargo (tutti i crate) e npm (ogni sottoprogetto frontend). Le dipendenze di sicurezza (rustls, aws-lc-rs, pq-crypto, x25519-dalek) sono in ignore: vanno bumpate solo dopo verifica del guard e dei test.
 - Dependency audit config is split: `deny.toml` for cargo-deny (no ignores today) and `.cargo/audit.toml` for cargo-audit (only *unmaintained* transitives with a rationale). Never add a vulnerability to either — upgrade the crate or justify it in a dedicated PR.
+- Codeowners (`.github/CODEOWNERS`): revisori per area; le aree a rischio (crittografia, supply-chain, sicurezza) richiedono un maintainer.
+
+## Convenzioni di progetto
+
+- Lingua: documentazione, commenti e stringhe d'errore rivolte all'utente in **italiano**; identificatori, nomi di branch e messaggi di commit in **inglese**.
+- Dipendenze: preferisci la libreria standard; ogni nuova dipendenza passa da `cargo-deny` e dal review della supply-chain — mai aggiunta "per comodità".
+- Commit: piccoli, un solo intento; **rebase** invece di merge dal branch remoto; niente `git push --force` su branch condivisi; niente segreti/`.env`/credenziali nel diff.
+- `Cargo.lock` non si edita a mano: `cargo add` / `cargo update`.
+
+## UI / front-end
+
+- Design system condiviso: `shared-ui-ts/src/design-tokens.css` (token CSS `--nfc-*` e componenti base: `nfc-card`, `nfc-btn`, `nfc-badge`, `nfc-input`, `nfc-toast`; componenti UX: `nfc-spinner`, `nfc-empty-state`, `nfc-alert`, `nfc-skeleton`, `nfc-skeleton-text`, `nfc-fade-in`). `mobile/` lo importa da `shared-ui-ts`; `web/` e `browser-extension/` li replicano localmente (nessuna delle tre front-end importa `shared-ui-ts` per decisione architetturale).
+- Colori: dark mode, accent `#4c8dff`, stati ok/warn/err con varianti bg/border. Usa sempre le variabili `--nfc-*`, mai hardcode.
+- Componenti base: `nfc-btn` / `nfc-btn--primary` / `nfc-btn--ghost`, `nfc-card` / `nfc-card--raised`, `nfc-badge` / `--ok/--warn/--err`, `nfc-input`, `nfc-toast` (fixed in basso, auto-dismiss).
+- Componenti UX: `nfc-spinner` (caricamento), `nfc-empty-state` (stato vuoto con CTA), `nfc-alert` (messaggio errore/avviso con azione), `nfc-skeleton` / `nfc-skeleton-text` (placeholder caricamento), `nfc-fade-in` (transizione ingresso).
+- Stati UI: `idle` / `scanning` / `valid` / `expired` / `invalid` / `error`. Il frame dello scanner cambia colore (verde/rosso) con animazioni; non usare solo testo per comunicare lo stato.
+- Webapp PWA: stato vuoto iniziale con istruzioni, skeleton durante caricamento WASM, scanner con overlay (reticolo, angoli, linea di scansione animata `scanMove`), annunci screen reader (`nfc-sr-only` + `aria-live="polite"`), toast di conferma, recupero guidato dagli errori (auto-focus sul campo manuale), service worker network-first, manifest senza shortcut inesistenti (scanner-only).
+- Mobile Tauri: onboarding prima apertura, stati vuoto vs sessione attiva, feedback aptico differenziato (`Vibration API`: light/medium/heavy/success/error), annunci screen reader, toast, chip di stato carta, log sessione con timestamp.
+- Extension: popup allineato ai token `--nfc-*`, badge di stato, toast, lista origini autorizzate, stati vuoto per log e origini, annunci screen reader.
+- Tutti i front-end usano `tsc --noEmit` come lint; ogni modifica UI deve passare `tsc --noEmit` nel rispettivo progetto.
+
+## UX — principi applicati
+
+- Nessuno stato comunica solo con testo: ogni stato ha colore, icona e (quando rilevante) annuncio screen reader.
+- Ogni errore ha un'azione di recupero visibile (pulsante "riprova", auto-focus, rigenera QR).
+- Feedback aptico differenziato per successo/errore/avviso sul mobile.
+- Transizioni animate (`nfc-fade-in`) tra stati invece di apparizioni improvvise.
+- Stati vuoto con CTA esplicito, mai pagine bianche.
+- Coerenza cross-platform: stessi token, stessi nomi di componente, stessi stati su web/mobile/extension.
 
 ## Gotchas
 
@@ -47,4 +79,4 @@ Frontend (each subproject is its own npm project with its own `package-lock.json
 - `mobile/gen/{android,ios}` holds the hand-written native bridges (`NfcIsoDepHandler.kt`, `NfcBridge.swift`); it is tracked on purpose — treat it as source, never regenerate or clean over it. Integration into the generated native projects is documented in `mobile/gen/README.md`.
 - `nfc.local` resolution trap: `getent hosts nfc.local` → `172.0.0.1` means systemd-resolved is intercepting; use `scripts/with-nfc-local.sh <cmd>` (rootless mount namespace) or the `https://localhost:8443` fallback. Tests use Chromium `--host-resolver-rules` + `ignoreHTTPSErrors`, not root.
 - Systemd user units hardcode install-time paths: after moving the repo, re-run `scripts/install-engine-linux.sh` (and/or `scripts/install-vpcd-linux.sh`) — `nfc-engine.service` otherwise crash-loops with `203/EXEC`. `scripts/start-all.sh` warns when the unit points to a missing binary.
-- Generated but **tracked** (regenerate, never hand-edit): `web/src/wasm/` (wasm-bindgen glue) and `desktop/src-tauri/gen/schemas/`, `mobile/src-tauri/gen/schemas/` (Tauri build output). `.gitignore` lists their parent dirs, yet the committed files still appear in `git status` after a build. Truly ignored output: `target/`, `web/dist/`, `desktop/dist/`, `mobile/dist/`, `browser-extension/dist/`, `browser-extension/dist-tmp/`, `.logs/`, `.run/`.
+- Generated but **tracked** (regenerate, never hand-edit): `web/src/wasm/` (wasm-bindgen glue) and `desktop/src-tauri/gen/schemas/`, `mobile/src-tauri/gen/schemas/` (Tauri build output). `Cargo.lock` is also never hand-edited — change dependencies via `cargo add`/`cargo update`. `.gitignore` lists their parent dirs, yet the committed files still appear in `git status` after a build. Truly ignored output: `target/`, `web/dist/`, `desktop/dist/`, `mobile/dist/`, `browser-extension/dist/`, `browser-extension/dist-tmp/`, `.logs/`, `.run/`.

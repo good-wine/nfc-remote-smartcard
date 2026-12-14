@@ -1,30 +1,38 @@
-/* UI mobile (webview nativa): touch-first, stati sessione evidenziati. */
+/* UI mobile (webview nativa) — design system NFC Remote.
+   Touch-first, stati sessione evidenziati, animazioni micro-interazione. */
 
 :root {
   color-scheme: dark;
-  --bg: #0b0d12;
-  --card: #151923;
-  --line: #262c3a;
-  --fg: #e8ecf4;
-  --muted: #98a2b8;
-  --accent: #4c8dff;
-  --ok: #35c68a;
-  --warn: #ffb020;
-  --err: #ff5c5c;
-  --radius: 12px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  line-height: var(--nfc-line-normal);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+  background: var(--nfc-bg);
+  color: var(--nfc-fg);
+  font-family: var(--nfc-font-sans);
+  font-size: var(--nfc-text-base);
+  line-height: var(--nfc-line-normal);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
 .app-head {
@@ -33,154 +41,168 @@ body {
   justify-content: space-between;
   gap: 10px;
   padding: 14px 16px;
+  border-bottom: 1px solid var(--nfc-line);
 }
 
 .app-head h1 {
-  font-size: 17px;
+  font-size: var(--nfc-text-lg);
   margin: 0;
   letter-spacing: -0.01em;
+  font-weight: var(--nfc-font-semibold);
 }
 
 .status {
-  font-size: 13px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--muted);
+  font-size: var(--nfc-text-sm);
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--nfc-radius-full);
+  border: 1px solid var(--nfc-line);
+  color: var(--nfc-fg-muted);
   white-space: nowrap;
-  max-width: 60%;
+  max-width: 65%;
   overflow: hidden;
   text-overflow: ellipsis;
+  background: var(--nfc-bg-elevated);
 }
 
 .status[data-state="scanning"] {
-  color: var(--warn);
-  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
-  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  color: var(--nfc-warn);
+  border-color: var(--nfc-warn-border);
+  background: var(--nfc-warn-bg);
 }
 
 .status[data-state="ok"] {
-  color: var(--ok);
-  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
-  background: color-mix(in srgb, var(--ok) 8%, transparent);
-  font-weight: 600;
+  color: var(--nfc-ok);
+  border-color: var(--nfc-ok-border);
+  background: var(--nfc-ok-bg);
+  font-weight: var(--nfc-font-semibold);
 }
 
 .status[data-state="error"] {
-  color: var(--err);
-  border-color: color-mix(in srgb, var(--err) 45%, transparent);
-  background: color-mix(in srgb, var(--err) 8%, transparent);
+  color: var(--nfc-err);
+  border-color: var(--nfc-err-border);
+  background: var(--nfc-err-bg);
 }
 
 .actions {
   display: grid;
-  gap: 10px;
-  padding: 4px 16px;
+  gap: var(--nfc-space-3);
+  padding: var(--nfc-space-3) var(--nfc-space-6);
+  flex: 1;
 }
 
-button {
+.btn-scan {
   font: inherit;
-  font-size: 16px;
-  padding: 13px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #1b2130;
-  color: var(--fg);
+  font-size: var(--nfc-text-lg);
+  font-weight: var(--nfc-font-semibold);
+  padding: 1rem 1.25rem;
+  border-radius: var(--nfc-radius-lg);
+  border: 1px solid var(--nfc-accent);
+  background: var(--nfc-accent);
+  color: var(--nfc-accent-text);
   cursor: pointer;
   touch-action: manipulation;
+  transition: transform var(--nfc-transition-fast),
+    opacity var(--nfc-transition-fast);
 }
 
-button:disabled {
-  opacity: 0.5;
+.btn-scan:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-scan:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.btn-scan[data-scanning="true"] {
+  background: var(--nfc-fg);
+  color: #0b0d12;
+  border-color: var(--nfc-fg);
+  animation: pulseScan 2s ease-in-out infinite;
 }
 
-button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #04122e;
-  font-weight: 600;
-}
-
-button.ghost {
-  background: transparent;
-}
-
-.hint {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 0;
+@keyframes pulseScan {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--nfc-fg) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--nfc-fg) 0%, transparent);
+  }
 }
 
 .panel {
-  padding: 8px 16px 24px;
+  padding: 0 var(--nfc-space-6) var(--nfc-space-8);
 }
 
 .panel h2 {
-  font-size: 13px;
+  font-size: var(--nfc-text-xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--muted);
-  margin: 14px 0 8px;
+  color: var(--nfc-fg-subtle);
+  margin: var(--nfc-space-6) 0 var(--nfc-space-3);
 }
 
 .log {
   max-height: 260px;
   overflow: auto;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-family: var(--nfc-font-mono);
+  font-size: var(--nfc-text-xs);
   background: #0e111a;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 8px;
+  border: 1px solid var(--nfc-line);
+  border-radius: var(--nfc-radius);
+  padding: var(--nfc-space-3);
 }
 
 .log div {
-  padding: 2px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+  padding: var(--nfc-space-1) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--nfc-line) 50%, transparent);
 }
 
 .log div:last-child {
   border-bottom: 0;
 }
 
-/* Stato carta: chip con lo stesso linguaggio visivo dello stato sessione. */
+/* Stato carta: chip con linguaggio visivo coerente. */
 .card-status {
-  font-size: 13px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  color: var(--muted);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--nfc-space-2);
+  font-size: var(--nfc-text-sm);
+  padding: 0.7rem 1rem;
+  border-radius: var(--nfc-radius);
+  border: 1px solid var(--nfc-line);
+  color: var(--nfc-fg-muted);
+  background: var(--nfc-bg-elevated);
 }
 
 .card-status[data-state="inserted"] {
-  color: var(--ok);
-  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
-  background: color-mix(in srgb, var(--ok) 8%, transparent);
-  font-weight: 600;
+  color: var(--nfc-ok);
+  border-color: var(--nfc-ok-border);
+  background: var(--nfc-ok-bg);
+  font-weight: var(--nfc-font-semibold);
 }
 
 .card-status[data-state="reading"] {
-  color: var(--warn);
-  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
-  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  color: var(--nfc-warn);
+  border-color: var(--nfc-warn-border);
+  background: var(--nfc-warn-bg);
 }
 
 .card-status[data-state="reading"]::before {
   content: "";
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: var(--warn);
-  animation: puls 1s ease-in-out infinite;
+  background: var(--nfc-warn);
+  animation: puls 1.2s ease-in-out infinite;
+}
+
+.card-status[data-state="ok"] {
+  color: var(--nfc-ok);
+  border-color: var(--nfc-ok-border);
+  background: var(--nfc-ok-bg);
+  font-weight: var(--nfc-font-semibold);
 }
 
 @keyframes puls {
@@ -189,14 +211,71 @@ button.ghost {
     opacity: 1;
   }
   50% {
-    opacity: 0.25;
+    opacity: 0.3;
   }
 }
 
 .atr {
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 11px;
-  color: var(--muted);
-  margin: 6px 0 0;
+  font-family: var(--nfc-font-mono);
+  font-size: var(--nfc-text-xs);
+  color: var(--nfc-fg-subtle);
+  margin: var(--nfc-space-1) 0 0;
   word-break: break-all;
+}
+
+/* Toast */
+.nfc-toast {
+  position: fixed;
+  inset-inline-start: 50%;
+  translate: -50%;
+  bottom: env(safe-area-inset-bottom, 1.5rem);
+  z-index: 50;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--nfc-radius-full);
+  background: #11141c;
+  border: 1px solid var(--nfc-line);
+  color: var(--nfc-fg);
+  font-size: var(--nfc-text-sm);
+  font-weight: var(--nfc-font-medium);
+  box-shadow: var(--nfc-shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--nfc-transition-normal), transform var(--nfc-transition-normal);
+  transform: translate(-50%, 1rem);
+}
+
+.nfc-toast--visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.nfc-toast--ok {
+  border-color: var(--nfc-ok-border);
+  color: var(--nfc-ok);
+}
+
+.nfc-toast--err {
+  border-color: var(--nfc-err-border);
+  color: var(--nfc-err);
+}
+
+/* Stato vuoto / onboarding */
+.empty-state {
+  text-align: center;
+  padding: var(--nfc-space-10) var(--nfc-space-6);
+  color: var(--nfc-fg-muted);
+}
+
+.empty-state h3 {
+  font-size: var(--nfc-text-lg);
+  color: var(--nfc-fg);
+  margin: var(--nfc-space-3) 0 var(--nfc-space-2);
+  font-weight: var(--nfc-font-semibold);
+}
+
+.empty-state p {
+  font-size: var(--nfc-text-sm);
+  line-height: var(--nfc-line-normal);
+  max-width: 260px;
+  margin: 0 auto;
 }

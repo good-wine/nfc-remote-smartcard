@@ -1,0 +1,425 @@
+/* NFC Remote — Design system (shared)
+   Token di design usati da webapp PWA, app mobile Tauri e browser extension.
+   Mantenuti sincronizzati manualmente tra i tre front-end. */
+
+/* ===== Colori (dark mode) ===== */
+:root {
+  --nfc-bg: #0b0d12;
+  --nfc-bg-elevated: #11141c;
+  --nfc-card: #151923;
+  --nfc-card-hover: #1c2230;
+  --nfc-line: #262c3a;
+  --nfc-line-hover: #3a445c;
+  --nfc-fg: #e8ecf4;
+  --nfc-fg-muted: #98a2b8;
+  --nfc-fg-subtle: #6b7588;
+  --nfc-accent: #4c8dff;
+  --nfc-accent-hover: #6aa3ff;
+  --nfc-accent-active: #3a7ae0;
+  --nfc-accent-text: #04122e;
+  --nfc-ok: #35c68a;
+  --nfc-ok-bg: color-mix(in srgb, var(--nfc-ok) 10%, transparent);
+  --nfc-ok-border: color-mix(in srgb, var(--nfc-ok) 45%, transparent);
+  --nfc-warn: #ffb020;
+  --nfc-warn-bg: color-mix(in srgb, var(--nfc-warn) 10%, transparent);
+  --nfc-warn-border: color-mix(in srgb, var(--nfc-warn) 45%, transparent);
+  --nfc-err: #ff5c5c;
+  --nfc-err-bg: color-mix(in srgb, var(--nfc-err) 10%, transparent);
+  --nfc-err-border: color-mix(in srgb, var(--nfc-err) 45%, transparent);
+
+  /* ===== Tipografia ===== */
+  --nfc-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --nfc-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --nfc-text-xs: 0.75rem;
+  --nfc-text-sm: 0.875rem;
+  --nfc-text-base: 1rem;
+  --nfc-text-lg: 1.125rem;
+  --nfc-text-xl: 1.25rem;
+  --nfc-text-2xl: 1.5rem;
+  --nfc-text-3xl: 1.875rem;
+  --nfc-line-tight: 1.25;
+  --nfc-line-normal: 1.5;
+  --nfc-font-medium: 500;
+  --nfc-font-semibold: 600;
+  --nfc-font-bold: 700;
+
+  /* ===== Spazio ===== */
+  --nfc-space-1: 0.25rem;
+  --nfc-space-2: 0.5rem;
+  --nfc-space-3: 0.75rem;
+  --nfc-space-4: 1rem;
+  --nfc-space-5: 1.25rem;
+  --nfc-space-6: 1.5rem;
+  --nfc-space-8: 2rem;
+  --nfc-space-10: 2.5rem;
+
+  /* ===== Radius & ombre ===== */
+  --nfc-radius-sm: 6px;
+  --nfc-radius: 10px;
+  --nfc-radius-lg: 14px;
+  --nfc-radius-full: 9999px;
+  --nfc-shadow-sm: 0 1px 2px color-mix(in srgb, #000000 40%, transparent);
+  --nfc-shadow: 0 4px 6px -1px color-mix(in srgb, #000000 30%, transparent);
+  --nfc-shadow-lg: 0 10px 15px -3px color-mix(in srgb, #000000 25%, transparent);
+
+  /* ===== Transizioni ===== */
+  --nfc-transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+  --nfc-transition-normal: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  --nfc-transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== Reset base ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  line-height: var(--nfc-line-normal);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background: var(--nfc-bg);
+  color: var(--nfc-fg);
+  font-family: var(--nfc-font-sans);
+  font-size: var(--nfc-text-base);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ===== Componenti base ===== */
+.nfc-card {
+  background: var(--nfc-card);
+  border: 1px solid var(--nfc-line);
+  border-radius: var(--nfc-radius);
+  box-shadow: var(--nfc-shadow-sm);
+  padding: var(--nfc-space-4);
+}
+
+.nfc-card--raised {
+  box-shadow: var(--nfc-shadow);
+}
+
+.nfc-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--nfc-text-xs);
+  font-weight: var(--nfc-font-medium);
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--nfc-radius-full);
+  border: 1px solid var(--nfc-line);
+  color: var(--nfc-fg-muted);
+  white-space: nowrap;
+}
+
+.nfc-badge--ok {
+  color: var(--nfc-ok);
+  border-color: var(--nfc-ok-border);
+  background: var(--nfc-ok-bg);
+}
+
+.nfc-badge--warn {
+  color: var(--nfc-warn);
+  border-color: var(--nfc-warn-border);
+  background: var(--nfc-warn-bg);
+}
+
+.nfc-badge--err {
+  color: var(--nfc-err);
+  border-color: var(--nfc-err-border);
+  background: var(--nfc-err-bg);
+}
+
+.nfc-btn {
+  font: inherit;
+  font-size: var(--nfc-text-base);
+  font-weight: var(--nfc-font-medium);
+  padding: 0.65rem 1rem;
+  border-radius: var(--nfc-radius);
+  border: 1px solid var(--nfc-line);
+  background: #1b2130;
+  color: var(--nfc-fg);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--nfc-transition-fast),
+    background var(--nfc-transition-fast);
+}
+
+.nfc-btn:hover:not(:disabled) {
+  border-color: var(--nfc-line-hover);
+}
+
+.nfc-btn:focus-visible {
+  outline: 2px solid var(--nfc-accent);
+  outline-offset: 2px;
+}
+
+.nfc-btn--primary {
+  background: var(--nfc-accent);
+  border-color: var(--nfc-accent);
+  color: var(--nfc-accent-text);
+}
+
+.nfc-btn--primary:hover:not(:disabled) {
+  background: var(--nfc-accent-hover);
+  border-color: var(--nfc-accent-hover);
+}
+
+.nfc-btn--ghost {
+  background: transparent;
+}
+
+.nfc-btn--icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nfc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nfc-input {
+  width: 100%;
+  font: inherit;
+  font-family: var(--nfc-font-mono);
+  font-size: var(--nfc-text-sm);
+  color: var(--nfc-fg);
+  background: #0e111a;
+  border: 1px solid var(--nfc-line);
+  border-radius: var(--nfc-radius);
+  padding: 0.6rem 0.75rem;
+  resize: vertical;
+  transition: border-color var(--nfc-transition-fast), box-shadow var(--nfc-transition-fast);
+}
+
+.nfc-input:focus {
+  outline: none;
+  border-color: var(--nfc-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nfc-accent) 20%, transparent);
+}
+
+.nfc-label {
+  display: block;
+  font-size: var(--nfc-text-xs);
+  font-weight: var(--nfc-font-medium);
+  color: var(--nfc-fg-muted);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: var(--nfc-space-1);
+}
+
+.nfc-toast {
+  position: fixed;
+  inset-inline-start: 50%;
+  translate: -50%;
+  bottom: env(safe-area-inset-bottom, 1.5rem);
+  z-index: 50;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--nfc-radius-full);
+  background: #11141c;
+  border: 1px solid var(--nfc-line);
+  color: var(--nfc-fg);
+  font-size: var(--nfc-text-sm);
+  font-weight: var(--nfc-font-medium);
+  box-shadow: var(--nfc-shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--nfc-transition-normal), transform var(--nfc-transition-normal);
+  transform: translate(-50%, 1rem);
+}
+
+.nfc-toast--visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.nfc-toast--ok {
+  border-color: var(--nfc-ok-border);
+  color: var(--nfc-ok);
+}
+
+.nfc-toast--err {
+  border-color: var(--nfc-err-border);
+  color: var(--nfc-err);
+}
+
+.nfc-toast--warn {
+  border-color: var(--nfc-warn-border);
+  color: var(--nfc-warn);
+}
+
+.nfc-kv {
+  display: grid;
+  grid-template-columns: minmax(8rem, auto) 1fr;
+  gap: 0.5rem 1rem;
+  font-size: var(--nfc-text-sm);
+}
+
+.nfc-kv dt {
+  color: var(--nfc-fg-muted);
+}
+
+.nfc-kv dd {
+  margin: 0;
+  font-family: var(--nfc-font-mono);
+  word-break: break-all;
+}
+
+/* ===== Componenti UX ===== */
+
+/* Spinner di caricamento */
+.nfc-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid color-mix(in srgb, var(--nfc-line) 50%, transparent);
+  border-top-color: var(--nfc-accent);
+  border-radius: 50%;
+  animation: nfc-spin 0.8s linear infinite;
+}
+
+@keyframes nfc-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Skeleton (placeholder durante caricamento) */
+.nfc-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #11141c;
+  border-radius: var(--nfc-radius);
+}
+
+.nfc-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--nfc-fg) 8%, transparent), transparent);
+  animation: nfc-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes nfc-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+.nfc-skeleton-text {
+  height: 0.875rem;
+  border-radius: var(--nfc-radius-sm);
+  margin-bottom: var(--nfc-space-2);
+}
+
+.nfc-skeleton-text--lg { height: 1.25rem; width: 40%; }
+
+/* Empty state (stato vuoto con CTA) */
+.nfc-empty-state {
+  text-align: center;
+  padding: var(--nfc-space-10) var(--nfc-space-6);
+  color: var(--nfc-fg-muted);
+}
+
+.nfc-empty-state__icon {
+  font-size: var(--nfc-text-3xl);
+  margin-bottom: var(--nfc-space-4);
+  opacity: 0.5;
+}
+
+.nfc-empty-state h3 {
+  font-size: var(--nfc-text-lg);
+  color: var(--nfc-fg);
+  margin: 0 0 var(--nfc-space-2);
+  font-weight: var(--nfc-font-semibold);
+}
+
+.nfc-empty-state p {
+  font-size: var(--nfc-text-sm);
+  line-height: var(--nfc-line-normal);
+  max-width: 280px;
+  margin: 0 auto var(--nfc-space-5);
+}
+
+/* Alert (messaggio errore/avviso con azione) */
+.nfc-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nfc-space-3);
+  padding: var(--nfc-space-3) var(--nfc-space-4);
+  border-radius: var(--nfc-radius);
+  font-size: var(--nfc-text-sm);
+  line-height: var(--nfc-line-normal);
+  border: 1px solid transparent;
+  background: var(--nfc-bg-elevated);
+}
+
+.nfc-alert--err {
+  border-color: var(--nfc-err-border);
+  background: var(--nfc-err-bg);
+  color: var(--nfc-err);
+}
+
+.nfc-alert--warn {
+  border-color: var(--nfc-warn-border);
+  background: var(--nfc-warn-bg);
+  color: var(--nfc-warn);
+}
+
+.nfc-alert--ok {
+  border-color: var(--nfc-ok-border);
+  background: var(--nfc-ok-bg);
+  color: var(--nfc-ok);
+}
+
+.nfc-alert__icon {
+  font-size: var(--nfc-text-lg);
+  line-height: 1;
+  margin-top: 0.05em;
+  flex-shrink: 0;
+}
+
+.nfc-alert__body {
+  flex: 1;
+}
+
+.nfc-alert__title {
+  font-weight: var(--nfc-font-semibold);
+  margin: 0 0 var(--nfc-space-1);
+}
+
+/* Transizioni tra stati */
+.nfc-fade-in {
+  animation: nfc-fadeIn var(--nfc-transition-normal) ease-out;
+}
+
+@keyframes nfc-fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Utilità */
+.nfc-hidden {
+  display: none !important;
+}
+
+.nfc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nfc-focus-trap {
+  outline: none;
+}

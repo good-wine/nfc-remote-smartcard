@@ -1,48 +1,64 @@
 <!doctype html>
 <html lang="it">
-<head>
-  <meta charset="UTF-8" />
-  <link rel="stylesheet" href="./popup.css" />
-</head>
-<body>
-  <header class="head">
-    <h1 data-i18n="app.title">NFC Remote</h1>
-    <div id="conn" class="badge">…</div>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <h1 data-i18n="app.title">NFC Remote</h1>
+      <div id="conn" class="nfc-badge">…</div>
+    </header>
 
-  <section>
-    <div class="row">
-      <span class="label" data-i18n="card.label">Carta</span>
-      <span id="card" class="value" data-i18n="card.unknown">sconosciuta</span>
+    <div class="nfc-card">
+      <h2 data-i18n="card.label">Carta</h2>
+      <div class="nfc-row">
+        <span class="nfc-label">Stato</span>
+        <span id="card" class="nfc-value" data-i18n="card.unknown">sconosciuta</span>
+      </div>
+      <div class="nfc-row">
+        <span class="nfc-label">Consenso</span>
+        <div id="consent" class="nfc-badge" hidden></div>
+      </div>
     </div>
-    <div id="consent" class="badge" style="display:none" aria-live="polite"></div>
-    <div class="row">
-      <button id="test-select" data-i18n="test.btn">Test SELECT CIE</button>
+
+    <div class="nfc-card">
+      <h2 data-i18n="test.title">Test APDU</h2>
+      <div class="nfc-row">
+        <button id="test-select" class="nfc-btn nfc-btn--primary" data-i18n="test.btn">Test SELECT CIE</button>
+      </div>
+      <p class="nfc-hint" data-i18n="test.hint">Esegue un SELECT della CIE per verificare la connettività end-to-end. Non autentica.</p>
+      <pre id="out" aria-live="polite"></pre>
     </div>
-    <div class="row">
-      <label class="check">
+
+    <div class="nfc-card">
+      <h2 data-i18n="https.title">Sicurezza trasporto</h2>
+      <div class="nfc-check">
         <input type="checkbox" id="reqhttps" />
-        <span data-i18n="reqhttps.label">Richiedi HTTPS (niente fallback)</span>
-      </label>
+        <span data-i18n="reqhttps.label">Richiedi HTTPS (niente fallback 8080)</span>
+      </div>
+      <p class="nfc-hint" data-i18n="https.hint">Quando è attivo, l'estensione rifiuta il canale in chiaro anche se il desktop lo offre.</p>
     </div>
-    <pre id="out" aria-live="polite"></pre>
-  </section>
 
-  <section>
-    <h2 data-i18n="origins.title">Origini autorizzate</h2>
-    <div class="row origin-add">
-      <input id="origin" placeholder="https://..." spellcheck="false" autocomplete="off" />
-      <button id="add" title="Aggiungi origine">+</button>
+    <div class="nfc-card">
+      <h2 data-i18n="origins.title">Origini autorizzate</h2>
+      <div class="nfc-row origin-add">
+        <input id="origin" type="url" placeholder="https://..." spellcheck="false" autocomplete="off" class="nfc-input" />
+        <button id="add" class="nfc-btn nfc-btn--primary" title="Aggiungi origine">+</button>
+      </div>
+      <p id="origin-hint" class="nfc-hint nfc-hint--err" hidden></p>
+      <ul id="origins" class="nfc-list"></ul>
+      <p id="origins-empty" class="nfc-hint" data-i18n="origins.empty" hidden>Nessuna origine autorizzata. Le richieste di lettura carta da altri siti verranno rifiutate.</p>
     </div>
-    <p id="origin-hint" class="hint" hidden></p>
-    <ul id="origins"></ul>
-  </section>
 
-  <section>
-    <h2 data-i18n="log.title">Log</h2>
-    <pre id="log" aria-live="polite"></pre>
-  </section>
+    <div class="nfc-card">
+      <h2 data-i18n="log.title">Log sessione</h2>
+      <div id="log-empty" class="nfc-hint" data-i18n="log.empty" hidden>Nessun evento registrato.</div>
+      <pre id="log" aria-live="polite"></pre>
+    </div>
 
-  <script type="module" src="./popup.js"></script>
-</body>
+    <div id="toast" class="nfc-toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./popup.js"></script>
+  </body>
 </html>

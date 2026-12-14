@@ -42,13 +42,13 @@ if [[ $APPLY -eq 1 ]]; then
     }
     # IPv4
     for cidr in $LAN4; do
-      if ! ufw status | grep -qE "^${PORT}/tcp.*ALLOW.*${cidr}"; then
+      if ! grep -qE "^${PORT}/tcp.*ALLOW.*${cidr}" < <(ufw status); then
         ufw_rule "$cidr" "$PORT" tcp
         echo "  + TCP $PORT from $cidr"
       else
         echo "  = TCP $PORT from $cidr (già presente)"
       fi
-      if ! ufw status | grep -qE "^${MDNS}/udp.*ALLOW.*${cidr}"; then
+      if ! grep -qE "^${MDNS}/udp.*ALLOW.*${cidr}" < <(ufw status); then
         ufw_rule "$cidr" "$MDNS" udp
         echo "  + UDP $MDNS (mDNS) from $cidr"
       else
@@ -57,13 +57,13 @@ if [[ $APPLY -eq 1 ]]; then
     done
     # IPv6
     for cidr6 in $LAN6; do
-      if ! ufw status | grep -qE "^${PORT}/tcp.*ALLOW.*${cidr6}"; then
+      if ! grep -qE "^${PORT}/tcp.*ALLOW.*${cidr6}" < <(ufw status); then
         ufw allow from "$cidr6" to any port "$PORT" proto tcp >/dev/null
         echo "  + TCP $PORT (v6) from $cidr6"
       else
         echo "  = TCP $PORT (v6) from $cidr6 (già presente)"
       fi
-      if ! ufw status | grep -qE "^${MDNS}/udp.*ALLOW.*${cidr6}"; then
+      if ! grep -qE "^${MDNS}/udp.*ALLOW.*${cidr6}" < <(ufw status); then
         ufw allow from "$cidr6" to any port "$MDNS" proto udp >/dev/null
         echo "  + UDP $MDNS (v6/mDNS) from $cidr6"
       else
