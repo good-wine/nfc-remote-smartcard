@@ -61,6 +61,7 @@ Frontend (each subproject is its own npm project with its own `package-lock.json
 - Tutti i front-end usano `tsc --noEmit` come lint; ogni modifica UI deve passare `tsc --noEmit` nel rispettivo progetto.
 - Ogni frontend ha script npm: `npm run lint` (eslint + tsc), `npm run format` (prettier --write), `npm run format:check` (prettier --check).
 - Test accessibilità: `web/tests/a11y.spec.mjs` (axe-core), eseguire contro l'engine in ascolto: `NFC_BASE=https://localhost:8443 npx playwright test tests/a11y.spec.mjs`.
+- **Tailwind CSS** (utility-first, sovrapposto al design system): installato su web, mobile, browser-extension, shared-ui-ts. Config in `tailwind.config.js` + `postcss.config.js` per progetto. I colori usano le variabili `--nfc-*` (es. `bg-nfc-accent`, `text-nfc-fg`, `border-nfc-line`). `web/` e `mobile/` usano Vite (PostCSS automatico); `browser-extension/` e `shared-ui-ts/` usano `npm run build:css` (`npx tailwindcss -i input.css -o output.css`). Le classi custom (`nfc-card`, `nfc-btn`, ecc.) coesistono con le utility Tailwind.
 
 ## UX — principi applicati
 

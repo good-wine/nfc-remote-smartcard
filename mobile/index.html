@@ -7,57 +7,57 @@
     <title>NFC Remote Mobile</title>
     <meta name="description" content="NFC Remote — usa lo smartphone come lettore smartcard remoto, E2EE ibrido post-quantum." />
   </head>
-  <body>
-    <div class="app-shell">
-      <header class="app-head">
-        <h1 data-i18n="app.title">NFC Remote</h1>
-        <div id="status" class="status" data-state="idle" data-i18n="status.idle" aria-live="polite">Non associato</div>
+  <body class="bg-nfc-bg text-nfc-fg antialiased selection:bg-nfc-accent selection:text-white">
+    <div class="app-shell min-h-[100dvh] flex flex-col">
+      <header class="app-head flex items-center justify-between gap-2.5 px-5 py-3.5 border-b border-nfc-line">
+        <h1 class="text-lg font-semibold tracking-tight" data-i18n="app.title">NFC Remote</h1>
+        <div id="status" class="status text-sm px-3 py-[0.55rem] rounded-full border border-nfc-line text-nfc-fg-muted whitespace-nowrap max-w-[65%] overflow-hidden text-ellipsis bg-nfc-bg-elevated" data-state="idle" data-i18n="status.idle" aria-live="polite">Non associato</div>
       </header>
 
       <!-- Onboarding prima apertura -->
-      <section id="onboarding" class="nfc-empty-state nfc-fade-in" hidden>
+      <section id="onboarding" class="nfc-empty-state p-8 px-6 text-nfc-fg-muted hidden">
         <div class="nfc-empty-state__icon" aria-hidden="true">🔐</div>
-        <h3 data-i18n="onboarding.title">Associa il telefono al PC</h3>
-        <p data-i18n="onboarding.desc">
+        <h3 class="text-lg font-semibold text-nfc-fg" data-i18n="onboarding.title">Associa il telefono al PC</h3>
+        <p class="text-sm leading-relaxed max-w-[280px] mx-auto mb-5" data-i18n="onboarding.desc">
           Inquadra il QR mostrato nella tray dell'app NFC Remote sul desktop.
           La sessione è cifrata end-to-end (X25519 + ML-KEM-768, post-quantum).
           Nessuna chiave viaggia in chiaro.
         </p>
-        <button id="onboard-scan" class="nfc-btn nfc-btn--primary" data-i18n="onboarding.btn">Avvia associazione</button>
+        <button id="onboard-scan" class="nfc-btn nfc-btn--primary px-4 py-2" data-i18n="onboarding.btn">Avvia associazione</button>
       </section>
 
       <!-- Azioni principali -->
-      <main class="actions">
-        <button id="scan" class="btn-scan" data-i18n="btn.scan">Scansiona QR PC</button>
-        <p id="hint" class="hint" data-i18n="mobile.hint">
+      <main class="actions grid gap-3 px-6 py-3 flex-grow">
+        <button id="scan" class="btn-scan text-lg font-semibold rounded-lg border border-nfc-accent bg-nfc-accent text-nfc-accent-text active:scale-97 transition-[transform_0.12s,opacity_0.12s] touch-manipulation" data-i18n="btn.scan">Scansiona QR PC</button>
+        <p id="hint" class="hint text-nfc-fg-muted" data-i18n="mobile.hint">
           Inquadra il QR mostrato nella tray del desktop: la sessione è E2EE ibrido post-quantum.
         </p>
       </main>
 
       <!-- Stato carta -->
-      <section class="panel">
-        <h2 data-i18n="card.title">Carta</h2>
-        <div id="card" class="card-status" data-state="none" aria-live="polite">
-          <span id="card-text" data-i18n="card.none">Nessuna carta</span>
+      <section class="panel px-6 pb-8">
+        <h2 class="text-[var(--nfc-text-xs)] uppercase tracking-[0.05em] text-nfc-fg-subtle mb-3 mt-6" data-i18n="card.title">Carta</h2>
+        <div id="card" class="card-status flex items-center gap-2 rounded-md p-[0.7rem_1rem] border border-nfc-line text-nfc-fg-muted bg-nfc-bg-elevated" data-state="none" aria-live="polite">
+          <span id="card-text" class="text-sm" data-i18n="card.none">Nessuna carta</span>
         </div>
-        <p id="card-atr" class="atr" hidden></p>
+        <p id="card-atr" class="atr font-mono text-[var(--nfc-text-xs)] text-nfc-fg-subtle mb-1 break-all" hidden></p>
       </section>
 
       <!-- Log sessione -->
-      <section class="panel">
-        <h2 data-i18n="log.title">Log sessione</h2>
-        <div id="log" class="log" aria-live="polite"></div>
+      <section class="panel px-6 pb-8">
+        <h2 class="text-[var(--nfc-text-xs)] uppercase tracking-[0.05em] text-nfc-fg-subtle mb-3 mt-6" data-i18n="log.title">Log sessione</h2>
+        <div id="log" class="log h-[260px] overflow-auto font-mono text-[var(--nfc-text-xs)] bg-[#0e111a] border border-nfc-line rounded-md p-3" aria-live="polite"></div>
       </section>
 
       <!-- Stato vuoto quando non c'è sessione -->
-      <section id="empty-session" class="nfc-empty-state nfc-hidden">
+      <section id="empty-session" class="nfc-empty-state p-8 px-6 text-nfc-fg-muted hidden">
         <div class="nfc-empty-state__icon" aria-hidden="true">📴</div>
-        <h3 data-i18n="empty.title">Nessuna sessione attiva</h3>
-        <p data-i18n="empty.desc">Associa il telefono al desktop per iniziare a usare la lettura NFC remota.</p>
+        <h3 class="text-lg font-semibold text-nfc-fg" data-i18n="empty.title">Nessuna sessione attiva</h3>
+        <p class="text-sm leading-relaxed max-w-[280px] mx-auto mb-5" data-i18n="empty.desc">Associa il telefono al desktop per iniziare a usare la lettura NFC remota.</p>
       </section>
     </div>
 
-    <div id="toast" class="nfc-toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="nfc-toast fixed bottom-[1rem] left-1/2 -translate-x-1/2 z-50 rounded-full p-[0.85rem_1.25rem] bg-[#11141c] border border-nfc-line text-nfc-fg text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-[opacity_0.22s_ease-in-out,transform_0.22s_ease-in-out] translate-y-[1rem]" role="status" aria-live="polite"></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

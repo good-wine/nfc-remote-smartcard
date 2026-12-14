@@ -12,97 +12,96 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
-  <body>
-    <div class="shell">
-      <header class="topbar">
-        <h1>NFC Remote</h1>
-        <div class="topbar-actions">
-          <span id="net-badge" class="nfc-badge" data-state="offline" role="status" aria-label="Stato engine">
+  <body class="bg-nfc-bg text-nfc-fg antialiased selection:bg-nfc-accent selection:text-white">
+    <div class="shell max-w-[900px] mx-auto px-4 pb-20 min-h-[100dvh] flex flex-col">
+      <header class="topbar flex items-center justify-between gap-3 pb-3 border-b border-nfc-line">
+        <h1 class="text-lg font-semibold tracking-tight">NFC Remote</h1>
+        <div class="topbar-actions flex items-center gap-2">
+          <span id="net-badge" class="nfc-badge px-2 py-0.5" data-state="offline" role="status" aria-label="Stato engine">
             <span class="nfc-spinner" id="net-spinner" hidden></span>
             offline
           </span>
-          <button id="install" class="nfc-btn nfc-btn--ghost" hidden>Installa app</button>
+          <button id="install" class="nfc-btn nfc-btn--ghost hidden px-3 py-1.5">Installa app</button>
         </div>
       </header>
 
-      <div id="offline-banner" class="offline-banner" role="status" hidden aria-live="polite">
+      <div id="offline-banner" class="offline-banner mb-4 p-3.5 rounded-lg text-sm" role="status" hidden aria-live="polite">
         <span>Engine non raggiungibile: controlla che il desktop sia acceso e sulla stessa rete.</span>
-        <button id="retry" class="nfc-btn nfc-btn--ghost">Riprova</button>
+        <button id="retry" class="nfc-btn nfc-btn--ghost px-3 py-1">Riprova</button>
       </div>
 
-      <main>
+      <main class="flex-grow">
         <!-- La webapp è SOLO lo scanner del QR di pairing del desktop:
              il QR lo genera l'app desktop (tray) e lì avviene l'approvazione.
              Niente altro: nessuna console, nessun consenso, nessuna scheda. -->
-        <section id="view-scanner" class="view is-active" aria-label="Scanner QR di pairing">
+        <section id="view-scanner" class="view is-active grid gap-5" aria-label="Scanner QR di pairing">
 
           <!-- Stato vuoto iniziale (prima di qualsiasi scansione) -->
-          <div id="empty-state" class="nfc-empty-state nfc-fade-in">
+          <div id="empty-state" class="nfc-empty-state p-8 px-6 text-nfc-fg-muted">
             <div class="nfc-empty-state__icon" aria-hidden="true">📱</div>
-            <h3>Associa il telefono al desktop</h3>
-            <p>
+            <h3 class="text-lg font-semibold text-nfc-fg">Associa il telefono al desktop</h3>
+            <p class="text-sm leading-relaxed max-w-[280px] mx-auto mb-5">
               Inquadra con la fotocamera il QR mostrato nella tray dell'app NFC Remote sul PC.
               Il testo viene validato dal core Rust in WASM prima di fidarsene: QR malformati o scaduti
               vengono rifiutati qui, prima di inviare qualsiasi cosa al desktop.
             </p>
-            <button id="empty-scan" class="nfc-btn nfc-btn--primary">Avvia fotocamera</button>
+            <button id="empty-scan" class="nfc-btn nfc-btn--primary px-4 py-2">Avvia fotocamera</button>
           </div>
 
           <!-- Scheda scanner (nascosta finché non parte la scansione) -->
-          <div id="scanner-card" class="nfc-card nfc-card--raised nfc-hidden nfc-fade-in">
-            <div class="nfc-card-head">
-              <h2>Scansiona QR di pairing</h2>
-              <button id="scan-stop" class="nfc-btn nfc-btn--ghost" hidden>Ferma</button>
+          <div id="scanner-card" class="nfc-card nfc-card--raised rounded-lg shadow-sm p-5 hidden nfc-fade-in">
+            <div class="nfc-card-head flex items-center justify-between gap-3 mb-3">
+              <h2 class="text-lg font-semibold">Scansiona QR di pairing</h2>
+              <button id="scan-stop" class="nfc-btn nfc-btn--ghost px-3 py-1 hidden">Ferma</button>
             </div>
 
-            <div class="scanner-section">
-              <div class="scanner-wrap">
+            <div class="scanner-section flex flex-col items-center gap-4">
+              <div class="scanner-wrap relative w-full max-w-[340px] aspect-square rounded-lg overflow-hidden border-2 border-nfc-line bg-black shadow-lg">
                 <video
                   id="scan-video"
-                  class="scanner-video"
+                  class="scanner-video absolute inset-0 w-full h-full object-cover block hidden"
                   playsinline
                   muted
-                  hidden
                 ></video>
-                <div class="scanner-overlay">
-                  <div class="scan-frame" id="scan-frame">
-                    <div class="scan-corner scan-corner--tl"></div>
-                    <div class="scan-corner scan-corner--tr"></div>
-                    <div class="scan-corner scan-corner--bl"></div>
-                    <div class="scan-corner scan-corner--br"></div>
-                    <div class="scan-line" id="scan-line"></div>
-                    <div class="scan-overlay-center" aria-hidden="true">Inquadra il QR</div>
+                <div class="scanner-overlay absolute inset-0 flex items-center justify-center pointer-events-none z-2">
+                  <div class="scan-frame relative w-[78%] h-[78%] border-2 rounded-lg shadow-[0_0_0_4px_rgba(53,198,138,0.25)] animate-[validPulse_0.7s_ease-in-out_infinite]">
+                    <div class="scan-corner absolute w-[28px] h-[28px] border-3 border-nfc-accent -top-[3px] -left-[3px] border-r-0 border-b-0"></div>
+                    <div class="scan-corner absolute w-[28px] h-[28px] border-3 border-nfc-accent -top-[3px] -right-[3px] border-l-0 border-b-0"></div>
+                    <div class="scan-corner absolute w-[28px] h-[28px] border-3 border-nfc-accent -bottom-[3px] -left-[3px] border-r-0 border-t-0"></div>
+                    <div class="scan-corner absolute w-[28px] h-[28px] border-3 border-nfc-accent -bottom-[3px] -right-[3px] border-l-0 border-t-0"></div>
+                    <div class="scan-line absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-transparent via-nfc-accent to-transparent rounded-[2px] animate-[scanMove_2.2s_ease-in-out_infinite] pointer-events-none z-3"></div>
+                    <div class="scan-overlay-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[var(--nfc-text-xs)] font-medium tracking-wider uppercase pointer-events-none mix-blend-difference opacity-80" aria-hidden="true">Inquadra il QR</div>
                   </div>
                 </div>
               </div>
 
-              <div class="nfc-row">
-                <button id="scan-start" class="nfc-btn nfc-btn--primary" data-scanning="false">
+              <div class="nfc-row flex flex-wrap gap-3 mt-4">
+                <button id="scan-start" class="nfc-btn nfc-btn--primary px-4.4 py-2.75" data-scanning="false">
                   Avvia fotocamera
                 </button>
-                <button id="scan-analyse" class="nfc-btn nfc-btn--ghost">Analizza testo</button>
+                <button id="scan-analyse" class="nfc-btn nfc-btn--ghost px-4 py-1">Analizza testo</button>
               </div>
 
-              <p class="nfc-note">
+              <p class="nfc-note text-sm text-nfc-fg-muted leading-relaxed">
                 Inquadra con la fotocamera il QR mostrato nella tray del desktop.
                 Il testo scansionato è validato dal core Rust in WASM (stessa
                 validazione del telefono nativo): se il QR è malformato o scaduto
                 viene rifiutato qui, prima di fidarsene.
               </p>
 
-              <label for="scan-manual" class="nfc-label">Oppure incolla il testo di pairing</label>
-              <textarea id="scan-manual" rows="4" spellcheck="false" placeholder="NFC://2/…"></textarea>
+              <label for="scan-manual" class="nfc-label block text-[var(--nfc-text-xs)] font-medium text-nfc-fg-muted tracking-[0.02em] uppercase mb-[var(--nfc-space-1)]">Oppure incolla il testo di pairing</label>
+              <textarea id="scan-manual" rows="4" spellcheck="false" placeholder="NFC://2/…" class="nfc-input w-full font-mono text-sm text-nfc-fg bg-[#0e111a] border border-nfc-line rounded-md p-[0.6rem_0.75rem] resize-vertical focus:outline-none focus:border-nfc-accent focus:shadow-[0_0_0_3px_rgba(76,141,255,0.2)]"></textarea>
 
-              <div id="scan-alert" class="nfc-alert nfc-alert--err nfc-hidden" role="alert" aria-live="polite">
-                <span class="nfc-alert__icon" aria-hidden="true">⚠️</span>
-                <div class="nfc-alert__body">
-                  <p class="nfc-alert__title" id="scan-alert-title">Errore</p>
-                  <p id="scan-alert-msg"></p>
+              <div id="scan-alert" class="nfc-alert flex items-start gap-3 p-3 rounded-lg text-sm leading-relaxed border-transparent bg-nfc-bg-elevated mt-3 hidden" role="alert" aria-live="polite">
+                <span class="nfc-alert__icon text-[var(--nfc-text-lg)] leading-none shrink-0" aria-hidden="true">⚠️</span>
+                <div class="nfc-alert__body flex-1">
+                  <p class="nfc-alert__title font-semibold m-0 mb-1" id="scan-alert-title">Errore</p>
+                  <p id="scan-alert-msg" class="m-0"></p>
                 </div>
               </div>
 
-              <dl id="scan-result" class="nfc-kv qr-result" hidden></dl>
-              <p id="scan-next" class="nfc-note" hidden>
+              <dl id="scan-result" class="nfc-kv grid grid-cols-[minmax(7rem,_auto)_1fr] gap-0.5rem_1rem text-sm hidden"></dl>
+              <p id="scan-next" class="nfc-note text-sm text-nfc-fg-muted leading-relaxed hidden">
                 QR valido. Sul desktop compare la notifica di scansione; completa
                 l'accoppiamento con l'app NFC Remote nativa, dove riceverai la SAS
                 da confrontare su entrambi gli schermi. Questa webapp è solo lo scanner.
@@ -113,9 +112,9 @@
         </section>
       </main>
 
-      <footer id="build-meta" class="build-meta" aria-hidden="true"></footer>
+      <footer id="build-meta" class="build-meta mt-auto px-3.5 pb-5 text-[var(--nfc-text-xs)] tracking-[0.04em] text-center text-nfc-fg-subtle opacity-60 tabular-nums" aria-hidden="true"></footer>
 
-      <div id="toast" class="nfc-toast" role="status" aria-live="polite"></div>
+      <div id="toast" class="nfc-toast fixed bottom-[env(safe-area-inset-bottom,1.5rem)] left-1/2 -translate-x-1/2 z-60 rounded-full p-[0.85rem_1.25rem] bg-[#11141c] border border-nfc-line text-nfc-fg text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-[opacity_0.22s_ease-in-out,transform_0.22s_ease-in-out] translate-y-[1rem]" role="status" aria-live="polite"></div>
 
       <script type="module" src="/src/main.ts"></script>
     </div>

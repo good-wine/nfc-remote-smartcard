@@ -1,6 +1,10 @@
 /* NFC Remote webapp/PWA — design system + scanner overlay moderno.
    Un solo bundle per desktop e mobile. Mobile-first, due colonne da 900px. */
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* ===== Token di design (replicati, non importati da shared-ui-ts:
       web/ è un front-end autonomo per decisione architetturale) ===== */
 :root {

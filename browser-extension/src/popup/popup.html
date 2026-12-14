@@ -4,60 +4,60 @@
     <meta charset="UTF-8" />
     <link rel="stylesheet" href="./popup.css" />
   </head>
-  <body>
-    <header class="head">
-      <h1 data-i18n="app.title">NFC Remote</h1>
-      <div id="conn" class="nfc-badge">…</div>
+  <body class="bg-nfc-bg text-nfc-fg antialiased">
+    <header class="head flex items-center justify-between gap-2.5 mb-3 pb-2 border-b border-nfc-line">
+      <h1 class="text-lg font-semibold tracking-tight" data-i18n="app.title">NFC Remote</h1>
+      <div id="conn" class="nfc-badge px-2 py-[0.15rem] text-[var(--nfc-text-xs)] font-medium rounded-full border border-nfc-line text-nfc-fg-muted whitespace-nowrap bg-nfc-bg-elevated">…</div>
     </header>
 
-    <div class="nfc-card">
-      <h2 data-i18n="card.label">Carta</h2>
-      <div class="nfc-row">
-        <span class="nfc-label">Stato</span>
-        <span id="card" class="nfc-value" data-i18n="card.unknown">sconosciuta</span>
+    <div class="nfc-card rounded-md p-4 shadow-sm mb-4">
+      <h2 class="text-[var(--nfc-text-xs)] uppercase tracking-[0.05em] text-nfc-fg-subtle mb-3" data-i18n="card.label">Carta</h2>
+      <div class="nfc-row flex items-center gap-2 mt-2">
+        <span class="nfc-label text-[var(--nfc-text-xs)] font-medium text-nfc-fg-muted tracking-[0.02em] uppercase min-w-[44px]">Stato</span>
+        <span id="card" class="nfc-value font-mono text-sm text-nfc-fg break-all" data-i18n="card.unknown">sconosciuta</span>
       </div>
-      <div class="nfc-row">
-        <span class="nfc-label">Consenso</span>
-        <div id="consent" class="nfc-badge" hidden></div>
+      <div class="nfc-row flex items-center gap-2 mt-2">
+        <span class="nfc-label text-[var(--nfc-text-xs)] font-medium text-nfc-fg-muted tracking-[0.02em] uppercase min-w-[44px]">Consenso</span>
+        <div id="consent" class="nfc-badge hidden" data-i18n="consent.pending"></div>
       </div>
     </div>
 
-    <div class="nfc-card">
-      <h2 data-i18n="test.title">Test APDU</h2>
-      <div class="nfc-row">
-        <button id="test-select" class="nfc-btn nfc-btn--primary" data-i18n="test.btn">Test SELECT CIE</button>
+    <div class="nfc-card rounded-md p-4 shadow-sm mb-4">
+      <h2 class="text-[var(--nfc-text-xs)] uppercase tracking-[0.05em] text-nfc-fg-subtle mb-3" data-i18n="test.title">Test APDU</h2>
+      <div class="nfc-row flex items-center gap-2 mt-2">
+        <button id="test-select" class="nfc-btn nfc-btn--primary flex-1 px-3.6 py-2.4 font-semibold" data-i18n="test.btn">Test SELECT CIE</button>
       </div>
-      <p class="nfc-hint" data-i18n="test.hint">Esegue un SELECT della CIE per verificare la connettività end-to-end. Non autentica.</p>
-      <pre id="out" aria-live="polite"></pre>
+      <p class="nfc-hint text-[var(--nfc-text-xs)] text-nfc-fg-muted mt-1" data-i18n="test.hint">Esegue un SELECT della CIE per verificare la connettività end-to-end. Non autentica.</p>
+      <pre id="out" class="ok bg-[#0e111a] border border-nfc-line text-[#9fe8b3] font-mono text-[var(--nfc-text-xs)] p-3 rounded-md max-h-[140px] overflow-auto whitespace-pre-wrap break-all mt-3" aria-live="polite"></pre>
     </div>
 
-    <div class="nfc-card">
-      <h2 data-i18n="https.title">Sicurezza trasporto</h2>
-      <div class="nfc-check">
+    <div class="nfc-card rounded-md p-4 shadow-sm mb-4">
+      <h2 class="text-[var(--nfc-text-xs)] uppercase tracking-[0.05em] text-nfc-fg-subtle mb-3" data-i18n="https.title">Sicurezza trasporto</h2>
+      <div class="nfc-check flex items-center gap-2 text-sm text-nfc-fg-muted cursor-pointer mt-2">
         <input type="checkbox" id="reqhttps" />
         <span data-i18n="reqhttps.label">Richiedi HTTPS (niente fallback 8080)</span>
       </div>
-      <p class="nfc-hint" data-i18n="https.hint">Quando è attivo, l'estensione rifiuta il canale in chiaro anche se il desktop lo offre.</p>
+      <p class="nfc-hint text-[var(--nfc-text-xs)] text-nfc-fg-muted mt-1" data-i18n="https.hint">Quando è attivo, l'estensione rifiuta il canale in chiaro anche se il desktop lo offre.</p>
     </div>
 
-    <div class="nfc-card">
-      <h2 data-i18n="origins.title">Origini autorizzate</h2>
-      <div class="nfc-row origin-add">
-        <input id="origin" type="url" placeholder="https://..." spellcheck="false" autocomplete="off" class="nfc-input" />
-        <button id="add" class="nfc-btn nfc-btn--primary" title="Aggiungi origine">+</button>
+    <div class="nfc-card rounded-md p-4 shadow-sm mb-4">
+      <h2 class="text-[var(--nfc-text-xs)] uppercase tracking-[0.05em] text-nfc-fg-subtle mb-3" data-i18n="origins.title">Origini autorizzate</h2>
+      <div class="nfc-row flex items-center gap-2 mt-2 origin-add">
+        <input id="origin" type="url" placeholder="https://..." spellcheck="false" autocomplete="off" class="nfc-input w-full font-mono text-sm text-nfc-fg bg-[#0e111a] border border-nfc-line rounded-md p-[0.55rem_0.7rem] focus:outline-none focus:border-nfc-accent focus:shadow-[0_0_0_3px_rgba(76,141,255,0.2)]" />
+        <button id="add" class="nfc-btn nfc-btn--primary px-3 py-1.6 font-bold" title="Aggiungi origine">+</button>
       </div>
-      <p id="origin-hint" class="nfc-hint nfc-hint--err" hidden></p>
-      <ul id="origins" class="nfc-list"></ul>
-      <p id="origins-empty" class="nfc-hint" data-i18n="origins.empty" hidden>Nessuna origine autorizzata. Le richieste di lettura carta da altri siti verranno rifiutate.</p>
+      <p id="origin-hint" class="nfc-hint text-[var(--nfc-text-xs)] text-nfc-err mt-1 hidden"></p>
+      <ul id="origins" class="nfc-list m-0 pl-0 list-none"></ul>
+      <p id="origins-empty" class="nfc-hint text-[var(--nfc-text-xs)] text-nfc-fg-muted hidden" data-i18n="origins.empty">Nessuna origine autorizzata. Le richieste di lettura carta da altri siti verranno rifiutate.</p>
     </div>
 
-    <div class="nfc-card">
-      <h2 data-i18n="log.title">Log sessione</h2>
-      <div id="log-empty" class="nfc-hint" data-i18n="log.empty" hidden>Nessun evento registrato.</div>
-      <pre id="log" aria-live="polite"></pre>
+    <div class="nfc-card rounded-md p-4 shadow-sm mb-4">
+      <h2 class="text-[var(--nfc-text-xs)] uppercase tracking-[0.05em] text-nfc-fg-subtle mb-3" data-i18n="log.title">Log sessione</h2>
+      <div id="log-empty" class="nfc-hint text-[var(--nfc-text-xs)] text-nfc-fg-muted hidden" data-i18n="log.empty">Nessun evento registrato.</div>
+      <pre id="log" class="bg-[#0e111a] border border-nfc-line text-[#9fe8b3] font-mono text-[var(--nfc-text-xs)] p-3 rounded-md max-h-[140px] overflow-auto whitespace-pre-wrap break-all mt-3" aria-live="polite"></pre>
     </div>
 
-    <div id="toast" class="nfc-toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="nfc-toast fixed bottom-4 left-1/2 -translate-x-1/2 z-100 rounded-full p-[0.85rem_1.25rem] bg-[#11141c] border border-nfc-line text-nfc-fg text-sm font-medium shadow opacity-0 pointer-events-none transition-[opacity_0.22s_ease-in-out,transform_0.22s_ease-in-out] translate-y-[1rem]" role="status" aria-live="polite"></div>
 
     <script type="module" src="./popup.js"></script>
   </body>

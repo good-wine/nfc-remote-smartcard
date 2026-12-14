@@ -1,6 +1,10 @@
 /* UI mobile (webview nativa) — design system NFC Remote.
    Touch-first, stati sessione evidenziati, animazioni micro-interazione. */
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   color-scheme: dark;
 }

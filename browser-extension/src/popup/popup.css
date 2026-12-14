@@ -1,6 +1,10 @@
 /* Popup estensione NFC Remote — design system condiviso.
    Indipendente da shared-ui-ts (estensione MV3): i token sono replicati qui. */
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   color-scheme: dark;
   --nfc-bg: #0b0d12;
