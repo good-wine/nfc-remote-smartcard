@@ -12,7 +12,7 @@
     "format:check": "prettier --check"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.76.0",
     "autoprefixer": "^10.7.1",
     "eslint": "^10.17.0",
